@@ -44,6 +44,14 @@ public class Car {
         this(x, y, color, false);
     }
 
+    public static Car player(int x, int y, Color color) {
+        Car car = new Car(x, y);
+        car.body = color;
+        car.darkRed = color.darker();
+        car.lightRed = color.brighter();
+        return car;
+    }
+
     // Opponent trucks use the same lane width but have a longer body
     public Car(int x, int y, Color color, boolean truck) {
         this(x, y);

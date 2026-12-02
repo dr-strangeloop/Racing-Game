@@ -20,9 +20,17 @@ public class Car {
     private Color black;
     private Color gray;
     private Color darkGray;
+    private Color red;
+    private Color signalYellow;
+    private Color dimSignal;
 
     // Constructor for the player's car
     public Car(int x, int y) {
+        setUpCar(x, y);
+    }
+
+
+    private void setUpCar(int x, int y) {
         this.x = x;
         this.y = y;
 
@@ -37,35 +45,44 @@ public class Car {
         black = new Color(24, 22, 28);
         gray = new Color(96, 96, 104);
         darkGray = new Color(60, 60, 66);
+        red = new Color(255, 0, 0);
+        signalYellow = new Color(255, 255, 0);
+        dimSignal = new Color(120, 75, 0);
     }
 
     // Constructor for opponents with different colors
     public Car(int x, int y, Color color) {
-        this(x, y, color, false);
+        setUpCar(x, y);
+        setUpOpponent(color, false);
     }
 
-    public static Car player(int x, int y, Color color) {
-        Car car = new Car(x, y);
-        car.body = color;
-        car.darkRed = color.darker();
-        car.lightRed = color.brighter();
-        return car;
+
+    public void setBodyColors(Color color, Color shadow, Color highlight) {
+        body = color;
+        darkRed = shadow;
+        lightRed = highlight;
     }
 
     // Opponent trucks use the same lane width but have a longer body
     public Car(int x, int y, Color color, boolean truck) {
-        this(x, y);
+        setUpCar(x, y);
+        setUpOpponent(color, truck);
+    }
+
+
+    private void setUpOpponent(Color color, boolean truck) {
 
         opponent = true;
         this.truck = truck;
-        rage = color.equals(Color.BLACK);
+        rage = color.equals(new Color(0, 0, 0));
         if (truck) {
             height = 108;
         }
 
         body = color;
-        darkRed = color.darker();
-        lightRed = color.brighter();
+        darkRed = new Color((int)(color.getRed() * 0.7),
+                (int)(color.getGreen() * 0.7), (int)(color.getBlue() * 0.7),
+                color.getAlpha());
     }
 
     // Draw the Formula 1 car
@@ -84,6 +101,8 @@ public class Car {
         // Rear tires
         g.fillRect(x + 3, y + 57, 9, 18);
         g.fillRect(x + 36, y + 57, 9, 18);
+
+
 
         // Tire highlights
         g.setColor(gray);
@@ -159,6 +178,7 @@ public class Car {
         g.setColor(yellow);
         g.fillRect(x + 21, y + 36, 6, 6);
 
+
         // Halo
         g.setColor(gray);
         g.fillRect(x + 18, y + 30, 12, 3);
@@ -173,7 +193,7 @@ public class Car {
         g.fillRect(x + 39, y + 69, 3, 9);
 
         // Rear light
-        g.setColor(Color.RED);
+        g.setColor(red);
         g.fillRect(x + 21, y + 78, 6, 3);
     }
 
@@ -182,20 +202,32 @@ public class Car {
         g.setColor(body);
         g.fillRect(x + 4, y + 2, width - 8, height - 4);
 
-        g.setColor(rage ? Color.RED : body.darker());
+        if (rage) {
+            g.setColor(red);
+        } else {
+            g.setColor(darkRed);
+        }
         g.drawRect(x + 4, y + 2, width - 8, height - 4);
     }
 
     // Signal lamps are visible on both ends of the turning side
     public void drawSignal(Graphics g, boolean left, boolean on) {
-        int lampX = left ? x + 3 : x + width - 10;
-        g.setColor(on ? Color.YELLOW : new Color(120, 75, 0));
+        int lampX = x + width - 10;
+        if (left) {
+            lampX = x + 3;
+        }
+
+        if (on) {
+            g.setColor(signalYellow);
+        } else {
+            g.setColor(dimSignal);
+        }
         g.fillRect(lampX, y + 4, 7, 7);
         g.fillRect(lampX, y + height - 11, 7, 7);
     }
 
     public void drawBrakeLights(Graphics g) {
-        g.setColor(Color.RED);
+        g.setColor(red);
         g.fillRect(x + 9, y + height - 10, 8, 6);
         g.fillRect(x + 31, y + height - 10, 8, 6);
     }
@@ -241,6 +273,8 @@ public class Car {
 
         return false;
     }
+
+
 
     // Set the car position
     public void setPosition(int x, int y) {

@@ -20,6 +20,8 @@ public class OpponentCar {
         car = new Car(216 + lane * 80, y, color);
     }
 
+
+
     public void move(double roadSpeed) {
         // Faster opponents take longer to pass.
         int amount = (int)(roadSpeed * 0.5) + 3 - speed / 4;
@@ -31,6 +33,7 @@ public class OpponentCar {
             lane = (lane + 1) % 5;
             changedLane = true;
         }
+
 
         if (y > 650) {
             y = -200 - (int)(Math.random() * 300);

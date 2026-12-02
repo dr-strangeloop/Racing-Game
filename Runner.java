@@ -6,19 +6,19 @@ public class Runner {
 
         JFrame frame = new JFrame("Apex Racer");
 
+
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Create panel and add it to the frame
         Screen panel = new Screen();
 
         frame.add(panel);
         frame.pack();
         frame.setVisible(true);
 
-        // Give keyboard focus to the panel
         panel.requestFocusInWindow();
 
-        // Start animation
+
+
         panel.animate();
     }
 }

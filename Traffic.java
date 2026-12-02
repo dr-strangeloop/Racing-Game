@@ -14,12 +14,13 @@ public class Traffic {
         touchingP2 = new boolean[6];
         playerCollisions = new int[2];
 
-        opponents[0] = new OpponentCar(0, -100, 6, Color.YELLOW, 0);
-        opponents[1] = new OpponentCar(2, -280, 8, Color.GREEN, 1);
-        opponents[2] = new OpponentCar(4, -460, 5, Color.ORANGE, 0);
-        opponents[3] = new OpponentCar(1, -640, 9, Color.CYAN, 1);
-        opponents[4] = new OpponentCar(3, -820, 7, Color.WHITE, 0);
-        opponents[5] = new OpponentCar(0, -1000, 10, Color.MAGENTA, 1);
+        opponents[0] = new OpponentCar(0, -100, 6, new Color(255, 255, 0), 0);
+        opponents[1] = new OpponentCar(2, -280, 8, new Color(0, 255, 0), 1);
+        opponents[2] = new OpponentCar(4, -460, 5, new Color(255, 200, 0), 0);
+
+        opponents[3] = new OpponentCar(1, -640, 9, new Color(0, 255, 255), 1);
+        opponents[4] = new OpponentCar(3, -820, 7, new Color(255, 255, 255), 0);
+        opponents[5] = new OpponentCar(0, -1000, 10, new Color(255, 0, 255), 1);
     }
 
     public void draw(Graphics g) {
@@ -28,27 +29,38 @@ public class Traffic {
         }
     }
 
+
+
     public void update(double roadSpeed, Car[] players) {
-        for (int i = 0; i < opponents.length; i++) {
-            opponents[i].move(roadSpeed);
-            for (int p = 0; p < players.length; p++) {
-                Car player = players[p];
-                boolean[] touching = touchingP1;
-                if (p == 1) touching = touchingP2;
-                boolean hit = opponents[i].overlaps(player.getX(), player.getY(),
-                        player.getWidth(), player.getHeight());
-                if (hit && !touching[i]) {
-                    playerCollisions[p]++;
-                }
-                if (hit) {
-                    touching[i] = true;
-                }
-                else if (!opponents[i].overlaps(player.getX() - 8,
-                        player.getY() - 8, player.getWidth() + 16,
-                        player.getHeight() + 16)) {
-                    touching[i] = false;
-                }
+        for (int opponentIndex = 0; opponentIndex < opponents.length; opponentIndex++) {
+            opponents[opponentIndex].move(roadSpeed);
+
+            for (int playerNumber = 0; playerNumber < players.length; playerNumber++) {
+                checkContact(opponentIndex, players[playerNumber], playerNumber);
             }
+        }
+    }
+
+    private void checkContact(int opponentIndex, Car player, int playerNumber) {
+        OpponentCar opponent = opponents[opponentIndex];
+        boolean[] touching = touchingP1;
+        if (playerNumber == 1) {
+            touching = touchingP2;
+        }
+
+        int x = player.getX();
+        int y = player.getY();
+        int width = player.getWidth();
+        int height = player.getHeight();
+
+        if (opponent.overlaps(x, y, width, height)) {
+            if (!touching[opponentIndex]) {
+                playerCollisions[playerNumber]++;
+            }
+            touching[opponentIndex] = true;
+        } else if (!opponent.overlaps(x - 8, y - 8, width + 16, height + 16)) {
+            // Leave a little space before another hit can count.
+            touching[opponentIndex] = false;
         }
     }
 
@@ -58,6 +70,7 @@ public class Traffic {
         if (player == players[1]) playerNumber = 1;
         boolean[] touching = touchingP1;
         if (playerNumber == 1) touching = touchingP2;
+
 
         for (int i = 0; i < opponents.length; i++) {
             if (opponents[i].overlaps(newX, player.getY(),

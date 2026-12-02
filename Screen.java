@@ -7,6 +7,8 @@ import java.awt.event.KeyListener;
 import java.awt.event.KeyEvent;
 
 public class Screen extends JPanel implements KeyListener {
+    private static final double BLOCKED_SPEED = 3.5;
+
     private Car[] players = new Car[2];
     private Traffic traffic;
     private boolean p1Accelerating, p1Braking, p1Left, p1Right;
@@ -229,8 +231,19 @@ public class Screen extends JPanel implements KeyListener {
         if (lead < -70) {
             lead = -70;
         }
-        players[0].setPosition(players[0].getX(), 400 - lead);
-        players[1].setPosition(players[1].getX(), 400 + lead);
+        movePlayerToLead(0, 400 - lead);
+        movePlayerToLead(1, 400 + lead);
+    }
+
+    private void movePlayerToLead(int playerNumber, int targetY) {
+        Car car = players[playerNumber];
+        int x = car.getX();
+        int y = car.getY();
+        int step = Integer.compare(targetY, y);
+        while (y != targetY && canMovePlayerTo(playerNumber, x, y + step)) {
+            y += step;
+        }
+        car.setPosition(x, y);
     }
 
     private void moveTraffic() {
@@ -242,6 +255,13 @@ public class Screen extends JPanel implements KeyListener {
             if (hits > lastHits[playerNumber]) {
                 speed[playerNumber] *= 0.5;
                 lastHits[playerNumber] = hits;
+            }
+            Car car = players[playerNumber];
+            Car other = players[1 - playerNumber];
+            boolean behindOtherPlayer = car.getY() == other.getY() + other.getHeight() &&
+                    overlapPlayers(car, other, car.getX(), car.getY() - 1);
+            if (traffic.blocksForward(car) || behindOtherPlayer) {
+                speed[playerNumber] = Math.min(speed[playerNumber], BLOCKED_SPEED);
             }
         }
     }
@@ -318,26 +338,30 @@ public class Screen extends JPanel implements KeyListener {
 
     private void movePlayer(int playerNumber, boolean goLeft, boolean goRight) {
         Car car = players[playerNumber];
-        Car other = players[1 - playerNumber];
         if (goLeft) {
             int x = car.getX() - car.getSpeed();
-            if (!overlapPlayers(car, other, x) && traffic.canMoveTo(car, players, x)) {
+            if (canMovePlayerTo(playerNumber, x, car.getY())) {
                 car.moveLeft();
             }
         }
         if (goRight) {
             int x = car.getX() + car.getSpeed();
-            if (!overlapPlayers(car, other, x) && traffic.canMoveTo(car, players, x)) {
+            if (canMovePlayerTo(playerNumber, x, car.getY())) {
                 car.moveRight();
             }
         }
     }
 
-    private boolean overlapPlayers(Car car, Car other, int x) {
+    private boolean canMovePlayerTo(int playerNumber, int x, int y) {
+        return !overlapPlayers(players[playerNumber], players[1 - playerNumber], x, y) &&
+               traffic.canMoveTo(players, playerNumber, x, y);
+    }
+
+    private boolean overlapPlayers(Car car, Car other, int x, int y) {
         return x < other.getX() + other.getWidth() &&
                x + car.getWidth() > other.getX() &&
-               car.getY() < other.getY() + other.getHeight() &&
-               car.getY() + car.getHeight() > other.getY();
+               y < other.getY() + other.getHeight() &&
+               y + car.getHeight() > other.getY();
     }
 
     private void useBoost(int playerNumber) {

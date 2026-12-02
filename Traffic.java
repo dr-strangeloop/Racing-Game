@@ -33,7 +33,7 @@ public class Traffic {
 
     public void update(double roadSpeed, Car[] players) {
         for (int opponentIndex = 0; opponentIndex < opponents.length; opponentIndex++) {
-            opponents[opponentIndex].move(roadSpeed);
+            opponents[opponentIndex].move(roadSpeed, players);
 
             for (int playerNumber = 0; playerNumber < players.length; playerNumber++) {
                 checkContact(opponentIndex, players[playerNumber], playerNumber);
@@ -53,7 +53,7 @@ public class Traffic {
         int width = player.getWidth();
         int height = player.getHeight();
 
-        if (opponent.overlaps(x, y, width, height)) {
+        if (opponent.blocksForward(player)) {
             if (!touching[opponentIndex]) {
                 playerCollisions[playerNumber]++;
             }
@@ -64,16 +64,14 @@ public class Traffic {
         }
     }
 
-    // Stop a player from steering through another car.
-    public boolean canMoveTo(Car player, Car[] players, int newX) {
-        int playerNumber = 0;
-        if (player == players[1]) playerNumber = 1;
+    public boolean canMoveTo(Car[] players, int playerNumber, int newX, int newY) {
+        Car player = players[playerNumber];
         boolean[] touching = touchingP1;
         if (playerNumber == 1) touching = touchingP2;
 
 
         for (int i = 0; i < opponents.length; i++) {
-            if (opponents[i].overlaps(newX, player.getY(),
+            if (opponents[i].overlaps(newX, newY,
                     player.getWidth(), player.getHeight())) {
                 if (!touching[i]) {
                     playerCollisions[playerNumber]++;
@@ -83,6 +81,15 @@ public class Traffic {
             }
         }
         return true;
+    }
+
+    public boolean blocksForward(Car player) {
+        for (OpponentCar opponent : opponents) {
+            if (opponent.blocksForward(player)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int getPlayerCollisions(int playerNumber) {

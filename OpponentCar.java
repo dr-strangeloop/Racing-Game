@@ -95,8 +95,7 @@ public class OpponentCar {
 
     //check for bumper contact
     public boolean isRightInFrontOf(Car player) {
-        return y + car.getHeight() == player.getY() &&
-               overlaps(player.getX(), player.getY() - 1, player.getWidth(), 1);
+        return y + car.getHeight() == player.getY() && overlaps(player.getX(), player.getY() - 1, player.getWidth(), 1);
     }
 
     public void draw(Graphics graphics) {
@@ -104,9 +103,6 @@ public class OpponentCar {
     }
 
     public boolean overlaps(int x, int y, int width, int height) {
-        return x < car.getX() + car.getWidth() &&
-               x + width > car.getX() &&
-               y < car.getY() + car.getHeight() &&
-               y + height > car.getY();
+        return x < car.getX() + car.getWidth() && x + width > car.getX() && y < car.getY() + car.getHeight() && y + height > car.getY();
     }
 }

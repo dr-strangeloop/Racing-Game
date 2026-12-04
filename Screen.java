@@ -178,11 +178,11 @@ public class Screen extends JPanel implements KeyListener {
         g.setFont(new Font("Arial", Font.BOLD, 40));
         g.drawString("APEX RACER", 260, 220);
         g.setFont(new Font("Arial", Font.PLAIN, 19));
-        g.drawString("First player to " + raceLength + " meters wins!", 260, 270);
-        g.drawString("P1: Arrow keys, M to boost", 260, 310);
-        g.drawString("P2: W A S D, Space to boost", 260, 340);
-        g.drawString("Collect cyan B pads for more boosts.", 245, 380);
-        g.drawString("Press ENTER to start", 310, 425);
+        g.drawString("First player to " + raceLength + " wins!", 260, 270);
+        g.drawString("Player 1 - arrow keys, m for boosting", 260, 310);
+        g.drawString("P2: WASd, space for boost", 260, 340);
+        g.drawString("Collect B pads for more.", 245, 380);
+        g.drawString("enter to start", 310, 425);
     }
 
     private void drawResults(Graphics g) {

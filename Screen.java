@@ -24,7 +24,8 @@ public class Screen extends JPanel implements KeyListener {
     private int[] lastHits = new int[2];
 
     private int raceLength = 1800;
-    private double scroll;
+    private double roadOffset;
+    private double treeOffset;
     private int padY;
     private int padLane;
     private int raceState; //mode 0 = start, 1 = race, 2 = results
@@ -64,7 +65,8 @@ public class Screen extends JPanel implements KeyListener {
             cooldown[p] = 0;
             lastHits[p] = 0;
         }
-        scroll = 0;
+        roadOffset = 0;
+        treeOffset = 0;
         padY = -150;
         padLane = 1;
         frames = 0;
@@ -123,16 +125,15 @@ public class Screen extends JPanel implements KeyListener {
         g.setColor(white);
         g.fillRect(200, 0, 5, 600);
         g.fillRect(595, 0, 5, 600);
-        for (int y = -60; y < 600; y += 60) {
+        for (int y = -60 + (int)roadOffset; y < 600; y += 60) {
             for (int lane = 1; lane < 5; lane++) {
-                g.fillRect(200 + lane * 80, y + (int)scroll % 60, 4, 30);
+                g.fillRect(200 + lane * 80, y, 4, 30);
             }
         }
         g.setColor(trees);
-        for (int y = -80; y < 600; y += 100) {
-            int treeY = y + (int)scroll % 100;
-            g.fillOval(85, treeY, 35, 35);
-            g.fillOval(680, treeY, 35, 35);
+        for (int y = -80 + (int)treeOffset; y < 600; y += 100) {
+            g.fillOval(85, y, 35, 35);
+            g.fillOval(680, y, 35, 35);
         }
     }
 
@@ -269,7 +270,16 @@ public class Screen extends JPanel implements KeyListener {
 
     private void moveTraffic() {
         double roadSpeed = (speed[0] + speed[1]) / 2;
-        scroll += roadSpeed * 0.4;
+        double scrollStep = roadSpeed * 0.4;
+        roadOffset += scrollStep;
+        treeOffset += scrollStep;
+        //Wrap each offset at its drawing spacing and keep any extra movement.
+        if (roadOffset >= 60) {
+            roadOffset -= 60;
+        }
+        if (treeOffset >= 100) {
+            treeOffset -= 100;
+        }
         traffic.update(roadSpeed, cars);
         for (int p = 0; p < cars.length; p++) {
             int hits = traffic.getHits(p);

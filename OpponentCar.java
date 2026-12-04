@@ -31,7 +31,10 @@ public class OpponentCar {
 
         //try one lane change
         if (laneChangeType == 1 && !triedLaneChange && nextY > 150) {
-            int newLane = (lane + 1) % 5;
+            int newLane = lane + 1;
+            if (newLane == 5) {
+                newLane = 0;
+            }
             if (canChangeLane(newLane, nextY, trafficCars)) {
                 lane = newLane;
             }

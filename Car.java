@@ -4,269 +4,161 @@ import java.awt.Graphics;
 
 public class Car {
 
-    // Location and size of the car
+    //location and size of the car
     private int x, y;
     private int width, height;
-    private int speed;
-    private boolean opponent;
-    private boolean truck;
-    private boolean rage;
+    private int steerSpeed;
+    private boolean isOpponent;
+    private boolean isTruck;
+    private boolean redOutline;
 
-    // Car colors
-    private Color body;
-    private Color darkRed;
-    private Color lightRed;
-    private Color yellow;
-    private Color black;
-    private Color gray;
-    private Color darkGray;
-    private Color red;
+    //car colors
+    private Color bodyColor;
+    private Color bodyShadow;
+    private Color brakeRed;
     private Color signalYellow;
-    private Color dimSignal;
+    private Color dimYellow;
 
-    // Constructor for the player's car
+    //constructor for the player's car
     public Car(int x, int y) {
-        setUpCar(x, y);
+        setUp(x, y);
     }
 
 
-    private void setUpCar(int x, int y) {
+    //default size and colors
+    private void setUp(int x, int y) {
         this.x = x;
         this.y = y;
 
         width = 48;
         height = 84;
-        speed = 4;
+        steerSpeed = 4;
 
-        body = new Color(214, 16, 16);
-        darkRed = new Color(139, 10, 10);
-        lightRed = new Color(230, 108, 108);
-        yellow = new Color(255, 205, 0);
-        black = new Color(24, 22, 28);
-        gray = new Color(96, 96, 104);
-        darkGray = new Color(60, 60, 66);
-        red = new Color(255, 0, 0);
+        bodyColor = new Color(214, 16, 16);
+        bodyShadow = new Color(139, 10, 10);
+        brakeRed = new Color(255, 0, 0);
         signalYellow = new Color(255, 255, 0);
-        dimSignal = new Color(120, 75, 0);
+        dimYellow = new Color(120, 75, 0);
     }
 
-    // Constructor for opponents with different colors
+    //constructor for opponents with different colors
     public Car(int x, int y, Color color) {
-        setUpCar(x, y);
+        setUp(x, y);
         setUpOpponent(color, false);
     }
 
 
-    public void setBodyColors(Color color, Color shadow, Color highlight) {
-        body = color;
-        darkRed = shadow;
-        lightRed = highlight;
+    //recolor the car body
+    public void setBodyColors(Color color, Color shadow) {
+        bodyColor = color;
+        bodyShadow = shadow;
     }
 
-    // Opponent trucks use the same lane width but have a longer body
-    public Car(int x, int y, Color color, boolean truck) {
-        setUpCar(x, y);
-        setUpOpponent(color, truck);
+    //trucks are longer but just as wide
+    public Car(int x, int y, Color color, boolean isTruck) {
+        setUp(x, y);
+        setUpOpponent(color, isTruck);
     }
 
 
-    private void setUpOpponent(Color color, boolean truck) {
+    private void setUpOpponent(Color color, boolean isTruck) {
 
-        opponent = true;
-        this.truck = truck;
-        rage = color.equals(new Color(0, 0, 0));
-        if (truck) {
+        isOpponent = true;
+        this.isTruck = isTruck;
+        redOutline = color.equals(new Color(0, 0, 0));
+        if (isTruck) {
             height = 108;
         }
 
-        body = color;
-        darkRed = new Color((int)(color.getRed() * 0.7),
+        bodyColor = color;
+        bodyShadow = new Color((int)(color.getRed() * 0.7),
                 (int)(color.getGreen() * 0.7), (int)(color.getBlue() * 0.7),
                 color.getAlpha());
     }
 
-    // Draw the Formula 1 car
-    public void draw(Graphics g) {
-
-        if (opponent) {
-            drawRoadVehicle(g);
+    public void draw(Graphics graphics) {
+        if (isOpponent) {
+            drawOpponent(graphics);
             return;
         }
 
-        // Front tires
-        g.setColor(black);
-        g.fillRect(x + 3, y + 12, 9, 15);
-        g.fillRect(x + 36, y + 12, 9, 15);
-
-        // Rear tires
-        g.fillRect(x + 3, y + 57, 9, 18);
-        g.fillRect(x + 36, y + 57, 9, 18);
-
-
-
-        // Tire highlights
-        g.setColor(gray);
-        g.fillRect(x + 9, y + 15, 3, 9);
-        g.fillRect(x + 36, y + 15, 3, 9);
-        g.fillRect(x + 9, y + 60, 3, 12);
-        g.fillRect(x + 36, y + 60, 3, 12);
-
-        // Suspension arms
-        g.setColor(darkGray);
-        g.fillRect(x + 12, y + 18, 6, 3);
-        g.fillRect(x + 30, y + 18, 6, 3);
-        g.fillRect(x + 12, y + 63, 6, 3);
-        g.fillRect(x + 30, y + 63, 6, 3);
-
-        // Front wing
-        g.setColor(black);
-        g.fillRect(x + 3, y + 3, 42, 6);
-
-        // Front wing endplates
-        g.setColor(yellow);
-        g.fillRect(x + 3, y + 3, 3, 9);
-        g.fillRect(x + 42, y + 3, 3, 9);
-
-        // Nose cone
-        g.setColor(body);
-        g.fillRect(x + 21, y + 9, 6, 15);
-        g.fillRect(x + 18, y + 21, 12, 9);
-
-        // Nose highlights
-        g.setColor(lightRed);
-        g.fillRect(x + 21, y + 12, 3, 9);
-
-        g.setColor(yellow);
-        g.fillRect(x + 21, y + 9, 6, 3);
-
-        // Sidepods
-        g.setColor(body);
-        g.fillRect(x + 9, y + 33, 6, 24);
-        g.fillRect(x + 33, y + 33, 6, 24);
-
-        // Sidepod shadows
-        g.setColor(darkRed);
-        g.fillRect(x + 9, y + 33, 3, 24);
-        g.fillRect(x + 36, y + 33, 3, 24);
-
-        // Main chassis
-        g.setColor(body);
-        g.fillRect(x + 15, y + 30, 18, 24);
-
-        // Chassis shadow
-        g.setColor(darkRed);
-        g.fillRect(x + 15, y + 30, 3, 24);
-
-        // Engine cover
-        g.setColor(body);
-        g.fillRect(x + 18, y + 54, 12, 15);
-        g.fillRect(x + 21, y + 69, 6, 3);
-
-        // Engine cover highlight
-        g.setColor(lightRed);
-        g.fillRect(x + 18, y + 54, 3, 12);
-
-        // Center stripe
-        g.setColor(yellow);
-        g.fillRect(x + 21, y + 51, 6, 18);
-
-        // Cockpit
-        g.setColor(black);
-        g.fillRect(x + 18, y + 33, 12, 15);
-
-        // Driver helmet
-        g.setColor(yellow);
-        g.fillRect(x + 21, y + 36, 6, 6);
-
-
-        // Halo
-        g.setColor(gray);
-        g.fillRect(x + 18, y + 30, 12, 3);
-
-        // Rear wing
-        g.setColor(black);
-        g.fillRect(x + 6, y + 72, 36, 6);
-
-        // Rear wing endplates
-        g.setColor(yellow);
-        g.fillRect(x + 6, y + 69, 3, 9);
-        g.fillRect(x + 39, y + 69, 3, 9);
-
-        // Rear light
-        g.setColor(red);
-        g.fillRect(x + 21, y + 78, 6, 3);
+        graphics.setColor(bodyColor);
+        graphics.fillRect(x, y, width, height);
+        graphics.setColor(bodyShadow);
+        graphics.drawRect(x, y, width - 1, height - 1);
     }
 
-    // Keep opponents as simple blocks until their final designs are ready
-    private void drawRoadVehicle(Graphics g) {
-        g.setColor(body);
-        g.fillRect(x + 4, y + 2, width - 8, height - 4);
+    //draw the traffic car as a rectangle
+    private void drawOpponent(Graphics graphics) {
+        graphics.setColor(bodyColor);
+        graphics.fillRect(x + 4, y + 2, width - 8, height - 4);
 
-        if (rage) {
-            g.setColor(red);
+        if (redOutline) {
+            graphics.setColor(brakeRed);
         } else {
-            g.setColor(darkRed);
+            graphics.setColor(bodyShadow);
         }
-        g.drawRect(x + 4, y + 2, width - 8, height - 4);
+        graphics.drawRect(x + 4, y + 2, width - 8, height - 4);
     }
 
-    // Signal lamps are visible on both ends of the turning side
-    public void drawSignal(Graphics g, boolean left, boolean on) {
-        int lampX = x + width - 10;
+    //draw the front and back signals on the turning side
+    public void drawSignal(Graphics graphics, boolean left, boolean signalOn) {
+        int signalX = x + width - 10;
         if (left) {
-            lampX = x + 3;
+            signalX = x + 3;
         }
 
-        if (on) {
-            g.setColor(signalYellow);
+        if (signalOn) {
+            graphics.setColor(signalYellow);
         } else {
-            g.setColor(dimSignal);
+            graphics.setColor(dimYellow);
         }
-        g.fillRect(lampX, y + 4, 7, 7);
-        g.fillRect(lampX, y + height - 11, 7, 7);
+        graphics.fillRect(signalX, y + 4, 7, 7);
+        graphics.fillRect(signalX, y + height - 11, 7, 7);
     }
 
-    public void drawBrakeLights(Graphics g) {
-        g.setColor(red);
-        g.fillRect(x + 9, y + height - 10, 8, 6);
-        g.fillRect(x + 31, y + height - 10, 8, 6);
+    //rear brake lights
+    public void drawBrakeLights(Graphics graphics) {
+        graphics.setColor(brakeRed);
+        graphics.fillRect(x + 9, y + height - 10, 8, 6);
+        graphics.fillRect(x + 31, y + height - 10, 8, 6);
     }
 
-    public boolean isRage() {
-        return rage;
+    public boolean hasRedOutline() {
+        return redOutline;
     }
 
-    // Move player left while staying on the road
+    //move player left while staying on the road
     public void moveLeft() {
-        if (x - speed >= 210) {
-            x -= speed;
+        if (x - steerSpeed >= 210) {
+            x -= steerSpeed;
         }
     }
 
-    // Move player right while staying on the road
+    //move player right while staying on the road
     public void moveRight() {
-        if (x + width + speed <= 590) {
-            x += speed;
+        if (x + width + steerSpeed <= 590) {
+            x += steerSpeed;
         }
     }
 
-    // Move opponent car downward
-    public void moveDown(int amount) {
-        y += amount;
+    //move opponent car downward
+    public void moveDown(int pixels) {
+        y += pixels;
     }
 
-    // Check collision between two cars
+    //check collision between two cars
     public boolean checkCollision(Car other) {
 
-        int oX = other.getX();
-        int oY = other.getY();
-        int oWidth = other.getWidth();
-        int oHeight = other.getHeight();
+        int otherX = other.getX();
+        int otherY = other.getY();
+        int otherWidth = other.getWidth();
+        int otherHeight = other.getHeight();
 
-        if ((x + width > oX) &&
-            (x < oX + oWidth) &&
-            (y + height > oY) &&
-            (y < oY + oHeight)) {
+        if ((x + width > otherX) &&
+            (x < otherX + otherWidth) &&
+            (y + height > otherY) &&
+            (y < otherY + otherHeight)) {
 
             return true;
         }
@@ -276,18 +168,18 @@ public class Car {
 
 
 
-    // Set the car position
+    //set the car position
     public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
     }
 
-    // Set the car speed
-    public void setSpeed(int speed) {
-        this.speed = speed;
+    //set the car speed
+    public void setSpeed(int steerSpeed) {
+        this.steerSpeed = steerSpeed;
     }
 
-    // Getter methods
+    //getter methods
     public int getX() {
         return x;
     }
@@ -305,6 +197,6 @@ public class Car {
     }
 
     public int getSpeed() {
-        return speed;
+        return steerSpeed;
     }
 }

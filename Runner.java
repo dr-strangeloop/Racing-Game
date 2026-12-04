@@ -2,23 +2,23 @@ import javax.swing.JFrame;
 
 public class Runner {
 
-    public static void main(String[] args) {
+    public static void main(String[] arguments) {
 
-        JFrame frame = new JFrame("Apex Racer");
-
-
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        Screen panel = new Screen();
-
-        frame.add(panel);
-        frame.pack();
-        frame.setVisible(true);
-
-        panel.requestFocusInWindow();
+        JFrame window = new JFrame("Apex Racer");
 
 
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        panel.animate();
+        Screen screen = new Screen();
+
+        window.add(screen);
+        window.pack();
+        window.setVisible(true);
+
+        screen.requestFocusInWindow();
+
+
+
+        screen.animate();
     }
 }

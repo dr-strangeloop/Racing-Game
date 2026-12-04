@@ -1,64 +1,106 @@
 import java.awt.Color;
 import java.awt.Graphics;
 
-// One car that drives down the road.
+//one car that drives down the road
 public class OpponentCar {
     private Car car;
     private int y;
     private int lane;
-    private int speed;
+    private int carSpeed;
     private Color color;
-    private int behavior;
-    private boolean changedLane;
+    private int laneChangeType; //mode 0 stays in its lane, 1 tries to switch lanes
+    private boolean triedLaneChange;
 
-    public OpponentCar(int lane, int y, int speed, Color color, int behavior) {
+    //start in the assigned lane
+    public OpponentCar(int lane, int y, int carSpeed, Color color, int laneChangeType) {
         this.lane = lane;
         this.y = y;
-        this.speed = speed;
+        this.carSpeed = carSpeed;
         this.color = color;
-        this.behavior = behavior;
+        this.laneChangeType = laneChangeType;
         car = new Car(216 + lane * 80, y, color);
     }
 
 
 
-    public void move(double roadSpeed, Car[] players) {
-        // Faster opponents take longer to pass.
-        int amount = (int)(roadSpeed * 0.5) + 3 - speed / 4;
-        if (amount < 1) amount = 1;
-        int nextY = y + amount;
+    public void move(double roadSpeed, Car[] players, OpponentCar[] trafficCars) {
+        //faster cars scroll down more slowly
+        int moveDownBy = (int)(roadSpeed * 0.5) + 3 - carSpeed / 4;
+        if (moveDownBy < 1) moveDownBy = 1;
+        int nextY = y + moveDownBy;
 
-        // Some cars change lanes once as they approach the players.
-        if (behavior == 1 && !changedLane && nextY > 150) {
-            lane = (lane + 1) % 5;
-            changedLane = true;
+        //try one lane change
+        if (laneChangeType == 1 && !triedLaneChange && nextY > 150) {
+            int newLane = (lane + 1) % 5;
+            if (canChangeLane(newLane, nextY, trafficCars)) {
+                lane = newLane;
+            }
+            triedLaneChange = true;
         }
 
 
         if (nextY > 650) {
-            nextY = -200 - (int)(Math.random() * 300);
-            lane = (int)(Math.random() * 5);
-            changedLane = false;
+            returnToTop(trafficCars);
+            return;
         }
+        //find this lane on screen
         int x = 216 + lane * 80;
         for (Car player : players) {
-            int bumperY = player.getY() - car.getHeight();
+            int stopY = player.getY() - car.getHeight();
             if (x < player.getX() + player.getWidth() && x + car.getWidth() > player.getX() &&
-                    y <= bumperY && nextY > bumperY) {
-                nextY = bumperY;
+                    y <= stopY && nextY > stopY) {
+                nextY = stopY;
+            }
+        }
+        //stop behind the next traffic car
+        for (OpponentCar other : trafficCars) {
+            int stopY = other.y - car.getHeight();
+            if (other.lane == lane && y <= stopY && nextY > stopY) {
+                nextY = stopY;
             }
         }
         y = nextY;
         car.setPosition(x, y);
     }
 
-    public boolean blocksForward(Car player) {
+    //check the space in the next lane
+    private boolean canChangeLane(int newLane, int nextY, OpponentCar[] trafficCars) {
+        int x = 216 + newLane * 80;
+        for (OpponentCar other : trafficCars) {
+            if (other.overlaps(x, y, car.getWidth(), nextY - y + car.getHeight())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    //send the car back above the screen
+    private void returnToTop(OpponentCar[] trafficCars) {
+        int newLane = (int)(Math.random() * 5);
+        int newY = -200 - (int)(Math.random() * 300);
+        for (OpponentCar other : trafficCars) {
+            if (other != this && other.lane == newLane) {
+                newY = Math.min(newY, other.y - car.getHeight());
+            }
+        }
+        lane = newLane;
+        y = newY;
+        triedLaneChange = false;
+        car.setPosition(216 + lane * 80, y);
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    //check for bumper contact
+    public boolean isRightInFrontOf(Car player) {
         return y + car.getHeight() == player.getY() &&
                overlaps(player.getX(), player.getY() - 1, player.getWidth(), 1);
     }
 
-    public void draw(Graphics g) {
-        car.draw(g);
+    public void draw(Graphics graphics) {
+        car.draw(graphics);
     }
 
     public boolean overlaps(int x, int y, int width, int height) {

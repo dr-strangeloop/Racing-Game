@@ -24,32 +24,26 @@ public class Screen extends JPanel implements KeyListener {
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        synchronized (game) {
-            game.drawGame(g);
-        }
+        game.drawGame(g);
     }
 
     @Override
     public void keyPressed(KeyEvent event) {
         int keyCode = event.getKeyCode();
-        synchronized (game) {
-            if (keyCode == 10) { // enter
-                game.startGame();
-            } else if (keyCode == 77) { // M
-                game.useBoost(0);
-            } else if (keyCode == 32) { // Space
-                game.useBoost(1);
-            } else {
-                setDrivingControl(keyCode, true);
-            }
+        if (keyCode == 10) { // enter
+            game.startGame();
+        } else if (keyCode == 77) { // M
+            game.useBoost(0);
+        } else if (keyCode == 32) { // Space
+            game.useBoost(1);
+        } else {
+            setDrivingControl(keyCode, true);
         }
     }
 
     @Override
     public void keyReleased(KeyEvent event) {
-        synchronized (game) {
-            setDrivingControl(event.getKeyCode(), false);
-        }
+        setDrivingControl(event.getKeyCode(), false);
     }
 
     @Override
@@ -86,10 +80,7 @@ public class Screen extends JPanel implements KeyListener {
                 return;
             }
 
-            // Let each update finish before Swing draws or changes the game.
-            synchronized (game) {
-                game.update();
-            }
+            game.update();
             repaint();
         }
     }

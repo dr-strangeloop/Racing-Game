@@ -1,22 +1,26 @@
-import java.awt.Graphics;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Graphics;
 
 public class ApexRacer {
     private static final double stuckSpeed = 3.5;
 
     private Car[] cars = new Car[2];
     private Traffic traffic;
+
+    //which keys each player is holding
     private boolean[] accelerating = new boolean[2];
     private boolean[] braking = new boolean[2];
     private boolean[] steeringLeft = new boolean[2];
     private boolean[] steeringRight = new boolean[2];
+
     private double[] speed = new double[2];
     private double[] distance = new double[2];
     private int[] boostsLeft = new int[2];
     private int[] boostTime = new int[2];
     private int[] cooldown = new int[2];
     private int[] lastHits = new int[2];
+
     private int raceLength = 1800;
     private double roadOffset;
     private double treeOffset;
@@ -25,6 +29,7 @@ public class ApexRacer {
     private int raceState; //mode 0 = start, 1 = race, 2 = results
     private int winner;
     private int frames;
+
     private Color blue = new Color(0, 0, 255);
     private Color darkBlue = new Color(0, 0, 178);
     private Color yellow = new Color(255, 255, 0);
@@ -40,12 +45,11 @@ public class ApexRacer {
         reset();
     }
 
-    //set up both cars again
+    //put both players back on the starting line
     private void reset() {
         cars[0] = new Car(376, 400);
         cars[1] = new Car(456, 400);
         cars[1].setBodyColors(blue, darkBlue);
-
 
         traffic = new Traffic();
         for (int p = 0; p < cars.length; p++) {
@@ -87,6 +91,7 @@ public class ApexRacer {
         for (int p = 0; p < cars.length; p++) {
             Car car = cars[p];
             if (boostTime[p] > 0) {
+                //draw exhaust while boosting
                 g.setColor(yellow);
                 g.fillRect(car.getX() + 12, car.getY() + 80, 7, 15);
                 g.fillRect(car.getX() + 29, car.getY() + 80, 7, 15);
@@ -95,7 +100,6 @@ public class ApexRacer {
         }
     }
 
-    //grass, road and lane lines
     private void drawRoad(Graphics g) {
         g.setColor(grass);
         g.fillRect(0, 0, 800, 600);
@@ -171,12 +175,13 @@ public class ApexRacer {
         g.setColor(white);
         g.setFont(new Font("Arial", Font.BOLD, 35));
         g.drawString("PLAYER " + (winner + 1) + " WINS!", 240, 225);
+
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString("Time: " + frames / 60 + " seconds", 300, 280);
-        g.drawString("P1: " + (int)distance[0] + " m, " +
-                traffic.getHits(0) + " hits", 270, 325);
-        g.drawString("P2: " + (int)distance[1] + " m, " +
-                traffic.getHits(1) + " hits", 270, 355);
+        g.drawString("P1: " + (int)distance[0] + " m, " + traffic.getHits(0) + " hits", 270, 325);
+        g.drawString("P2: " + (int)distance[1] + " m, " + traffic.getHits(1) + " hits", 270, 355);
+
+
         g.drawString("Press ENTER to race again", 285, 415);
     }
 
@@ -186,7 +191,10 @@ public class ApexRacer {
         }
         frames++;
         changeSpeed(0, accelerating[0], braking[0]);
+
         changeSpeed(1, accelerating[1], braking[1]);
+
+
         steerCar(0, steeringLeft[0], steeringRight[0]);
         steerCar(1, steeringLeft[1], steeringRight[1]);
 
@@ -199,8 +207,10 @@ public class ApexRacer {
 
     private void showLead() {
         //limit the lead to 70 pixels
+
         int leadPixels = (int)((distance[0] - distance[1]) * 0.3);
         if (leadPixels > 70) {
+
             leadPixels = 70;
         }
         if (leadPixels < -70) {
@@ -213,8 +223,10 @@ public class ApexRacer {
     private void slideY(int player, int targetY) {
         Car car = cars[player];
         int x = car.getX();
+
         int y = car.getY();
         int direction = 0;
+
         if (targetY < y) {
             direction = -1;
         } else if (targetY > y) {
@@ -240,7 +252,7 @@ public class ApexRacer {
         double scrollStep = roadSpeed * 0.4;
         roadOffset += scrollStep;
         treeOffset += scrollStep;
-        //Wrap each offset at its drawing spacing and keep any extra movement.
+        //loop the lane markings every 60 pixels and the trees every 100
         if (roadOffset >= 60) {
             roadOffset -= 60;
         }
@@ -262,8 +274,7 @@ public class ApexRacer {
             int otherP = 1 - p;
             Car car = cars[p];
             Car other = cars[otherP];
-            if (car.getY() == other.getY() + other.getHeight() &&
-                    wouldOverlap(car, other, car.getX(), car.getY() - 1)) {
+            if (car.getY() == other.getY() + other.getHeight() && wouldOverlap(car, other, car.getX(), car.getY() - 1)) {
                 speed[p] = Math.min(speed[p], speed[otherP]);
             }
         }
@@ -274,8 +285,9 @@ public class ApexRacer {
         int padX = 216 + padLane * 80;
         for (int p = 0; p < cars.length; p++) {
             Car car = cars[p];
-            if (car.getX() < padX + 48 && car.getX() + car.getWidth() > padX &&
-                car.getY() < padY + 36 && car.getY() + car.getHeight() > padY) {
+            boolean crossesPadX = car.getX() < padX + 48 && car.getX() + car.getWidth() > padX;
+            boolean crossesPadY = car.getY() < padY + 36 && car.getY() + car.getHeight() > padY;
+            if (crossesPadX && crossesPadY) {
                 if (boostsLeft[p] < 2) {
                     boostsLeft[p]++;
                 }
@@ -368,10 +380,9 @@ public class ApexRacer {
     }
 
     private boolean wouldOverlap(Car car, Car other, int x, int y) {
-        return x < other.getX() + other.getWidth() &&
-               x + car.getWidth() > other.getX() &&
-               y < other.getY() + other.getHeight() &&
-               y + car.getHeight() > other.getY();
+        boolean overlapsX = x < other.getX() + other.getWidth() && x + car.getWidth() > other.getX();
+        boolean overlapsY = y < other.getY() + other.getHeight() && y + car.getHeight() > other.getY();
+        return overlapsX && overlapsY;
     }
 
     public void useBoost(int player) {

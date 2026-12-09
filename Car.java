@@ -1,6 +1,10 @@
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 
 public class Car {
 
@@ -11,6 +15,7 @@ public class Car {
     private boolean isOpponent;
     private boolean isTruck;
     private boolean redOutline;
+    private BufferedImage carImage;
 
     //car colors
     private Color bodyColor;
@@ -22,6 +27,12 @@ public class Car {
     //constructor for the player's car
     public Car(int x, int y) {
         setUp(x, y);
+    }
+
+    try {
+        carimage = ImageIO.read(new File("car.png"));
+    } catch (IOException e) {
+        e.printStackTrace();
     }
 
 

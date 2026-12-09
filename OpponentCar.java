@@ -32,15 +32,32 @@ public class OpponentCar {
         this.carSpeed = carSpeed;
         this.laneChangeType = laneChangeType;
         this.trafficImages = trafficImages;
-        car = new Car(216 + lane * 80, y, randomTrafficImage());
+        car = new Car(0, y, null);
+        pickTrafficImage();
+
+        car.setPosition(laneX(lane), y);
 
     }
 
-    private BufferedImage randomTrafficImage() {
+    private void pickTrafficImage() {
         int imageIndex = (int)(Math.random() * trafficImages.length);
 
-        return trafficImages[imageIndex];
+        car.setImage(trafficImages[imageIndex]);
+        if (imageIndex < 2) {
+
+            car.setSize(64, 126);
+        } else {
+            car.setSize(48, 84);
+
+        }
     }
+
+
+    private int laneX(int lane) {
+
+        return 240 + lane * 80 - car.getWidth() / 2;
+    }
+
     public void move(double roadSpeed, Car[] players, OpponentCar[] trafficCars) {
 
         //faster cars scroll down more slowly
@@ -77,7 +94,7 @@ public class OpponentCar {
 
 
         //find this lane on screen
-        int x = 216 + lane * 80;
+        int x = laneX(lane);
 
         for (Car player : players) {
             int stopY = player.getY() - car.getHeight();
@@ -115,7 +132,7 @@ public class OpponentCar {
 
     private boolean canChangeLane(int newLane, int nextY, OpponentCar[] trafficCars) {
 
-        int x = 216 + newLane * 80;
+        int x = laneX(newLane);
         for (OpponentCar other : trafficCars) {
 
 
@@ -139,6 +156,8 @@ public class OpponentCar {
 
         int newY = -200 - (int)(Math.random() * 300);
 
+        pickTrafficImage();
+
 
         for (OpponentCar other : trafficCars) {
 
@@ -152,9 +171,8 @@ public class OpponentCar {
 
         y = newY;
         triedLaneChange = false;
-        car.setImage(randomTrafficImage());
 
-        car.setPosition(216 + lane * 80, y);
+        car.setPosition(laneX(lane), y);
 
 
     }

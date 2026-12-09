@@ -79,6 +79,13 @@ public class Car {
 
     }
 
+    public void setSize(int width, int height) {
+
+        this.width = width;
+        this.height = height;
+
+    }
+
     public void draw(Graphics graphics) {
 
         graphics.drawImage(carImage, x, y, width, height, null);

@@ -32,21 +32,19 @@ public class ApexRacer {
     };
 
     private BufferedImage[] trafficImages = {
-        Car.loadImage("sedan-black.png"),
+        // The first two images are the larger trucks.
         Car.loadImage("pickup-truck-graphite.png"),
+
+        Car.loadImage("box-truck-white.png"),
+        Car.loadImage("sedan-black.png"),
 
         Car.loadImage("wagon-white.png"),
 
 
         Car.loadImage("hatchback-white.png"),
-
-
         Car.loadImage("minivan-black.png"),
-        Car.loadImage("suv-black.png"),
 
-
-        Car.loadImage("box-truck-white.png")
-
+        Car.loadImage("suv-black.png")
     };
 
     private Car[] cars = new Car[2];

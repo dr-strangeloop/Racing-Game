@@ -1,3 +1,4 @@
+//all required imports
 import java.awt.Color;
 import java.awt.Graphics;
 import java.io.File;
@@ -29,7 +30,8 @@ public class Car {
     private Color dimYellow = new Color(120, 75, 0);
 
     //constructor for a player car
-    public Car(int x, int y, BufferedImage carImage) {
+    public Car(int x, int y, BufferedImage carImage){
+        //initalzing and assigning values to elements
         this.x = x;
         this.y = y;
         width = 48;
@@ -68,15 +70,15 @@ public class Car {
         }
     }
 
-    public boolean isOpponentCar() {
+    public boolean isOpponentCar(){
         return isOpponent;
     }
 
-    public void setImage(BufferedImage carImage) {
+    public void setImage(BufferedImage carImage){
         this.carImage = carImage;
     }
 
-    public void setSize(int width, int height) {
+    public void setSize(int width, int height){
         this.width = width;
         this.height = height;
     }
@@ -166,7 +168,7 @@ public class Car {
         for (Car other : trafficCars) {
             if (other != null && other != this && other.isOpponent) {
                 boolean spaceBlocked = other.overlaps(targetX, y, width, checkHeight);
-                if (spaceBlocked) {
+                if (spaceBlocked){
                     return false;
                 }
             }

@@ -7,7 +7,7 @@ import java.awt.event.KeyListener;
 
 public class Screen extends JPanel implements KeyListener{
 
-    //instance variables for game
+    //instance variable for game
     private ApexRacer game;
 
     //screen constructor
@@ -49,11 +49,11 @@ public class Screen extends JPanel implements KeyListener{
     @Override
     //key released
     public void keyReleased(KeyEvent e){
-            if (e.getKeyCode() == 57 || e.getKeyCode() == 105){ // 9 or Numpad 9
+            if (e.getKeyCode() == 57 ){ //9 to skip a round
                 game.skipRound();
-            } else if (e.getKeyCode() == 10){ // Enter
+            }else if (e.getKeyCode() == 10){ // Enter
                 game.startGame();
-            } else{
+            }else{
                 setDrivingControl(e, false);
             }
     }
@@ -61,22 +61,23 @@ public class Screen extends JPanel implements KeyListener{
     @Override
     public void keyTyped(KeyEvent e){}
 
+    //driving controls pretty self - explanatory
     private void setDrivingControl(KeyEvent e, boolean held){
         if (e.getKeyCode() == 38){ // Up arrow
             game.setAccelerating(0, held);
-        }else if (e.getKeyCode() == 40){ // Down arrow
+        }else if (e.getKeyCode() == 40){ //down arrow
             game.setBraking(0, held);
-        }else if (e.getKeyCode() == 37){ // Left arrow
+        }else if (e.getKeyCode() == 37){ //left arrow
             game.setSteeringLeft(0, held);
-        } else if (e.getKeyCode() == 39){ // Right arrow
+        } else if (e.getKeyCode() == 39){ //right arrow
             game.setSteeringRight(0, held);
-        } else if (e.getKeyCode() == 87){ // W
+        } else if (e.getKeyCode() == 87){ //W
             game.setAccelerating(1, held);
-        } else if (e.getKeyCode() == 83){ // S
+        } else if (e.getKeyCode() == 83){ //S
             game.setBraking(1, held);
-        }else if (e.getKeyCode() == 65){ // A
+        }else if (e.getKeyCode() == 65){ //A
             game.setSteeringLeft(1, held);
-        }else if (e.getKeyCode() == 68){ // D
+        }else if (e.getKeyCode() == 68){ //D
             game.setSteeringRight(1, held);
         }
     }

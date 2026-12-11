@@ -4,7 +4,7 @@ import java.awt.image.BufferedImage;
 public class Traffic {
 
 
-    private OpponentCar[] cars;
+    private Car[] cars;
 
     //save bumps for each player
     private boolean[] p1Bumps;
@@ -31,7 +31,7 @@ public class Traffic {
 
         }
 
-        cars = new OpponentCar[carCount];
+        cars = new Car[carCount];
 
 
         p1Bumps = new boolean[carCount];
@@ -64,7 +64,7 @@ public class Traffic {
             }
 
 
-            cars[i] = new OpponentCar(lane, y, speed, laneChangeType, trafficImages);
+            cars[i] = new Car(lane, y, speed, laneChangeType, trafficImages);
 
 
         }
@@ -125,7 +125,7 @@ public class Traffic {
 
     private void checkBumper(int carIndex, Car player, int playerNumber) {
 
-        OpponentCar opponent = cars[carIndex];
+        Car opponent = cars[carIndex];
 
         boolean[] bumps = p1Bumps;
 
@@ -213,7 +213,7 @@ public class Traffic {
 
     public boolean isPlayerBlocked(Car player) {
 
-        for (OpponentCar opponent : cars) {
+        for (Car opponent : cars) {
 
 
             if (opponent.isRightInFrontOf(player)) {

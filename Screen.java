@@ -1,186 +1,97 @@
+//all required imports
 import javax.swing.JPanel;
 import java.awt.Dimension;
-
-
 import java.awt.Graphics;
-
-
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+public class Screen extends JPanel implements KeyListener{
 
-public class Screen extends JPanel implements KeyListener {
-
-
+    //instance variables for game
     private ApexRacer game;
-    private boolean enterPressed;
 
-    private boolean skipPressed;
-
-
-    public Screen() {
-
+    //screen constructor
+    public Screen(){
         setFocusable(true);
         setLayout(null);
         game = new ApexRacer();
-
         addKeyListener(this);
-
     }
 
-
+    //creating the space for the game
     @Override
-    public Dimension getPreferredSize() {
-
+    public Dimension getPreferredSize(){
         return new Dimension(800, 600);
     }
 
-
+    //paint component
     @Override
-    public void paintComponent(Graphics g) {
-
-
+    public void paintComponent(Graphics g){
         super.paintComponent(g);
-
-
-        game.drawGame(g);
-
-    }
-
-
-    @Override
-    public void keyPressed(KeyEvent event) {
-        int keyCode = event.getKeyCode();
-
-        if (keyCode == 77) { // M
-            game.useBoost(0);
-
-
-        } else if (keyCode == 32) { // Space
-
-
-            game.useBoost(1);
-
-
-        } else {
-
-
-            setDrivingControl(keyCode, true);
-
+        synchronized (game){
+            game.drawGame(g);
         }
-
-
     }
+
     @Override
-
-
-    public void keyReleased(KeyEvent event) {
-        int keyCode = event.getKeyCode();
-
-        if (keyCode == KeyEvent.VK_9 || keyCode == KeyEvent.VK_NUMPAD9) {
-
-
-            skipPressed = true;
-
-        } else if (keyCode == 10) { // enter
-
-
-            enterPressed = true;
-        } else {
-
-            setDrivingControl(keyCode, false);
-
-
+    public void keyPressed(KeyEvent e){
+        synchronized (game){
+            if (e.getKeyCode() == 77){ // M
+                game.useBoost(0);
+            }else if (e.getKeyCode() == 32){ //Space
+                game.useBoost(1);
+            }else{
+                setDrivingControl(e, true);
+            }
         }
-
-
     }
 
+    @Override
+    //key released
+    public void keyReleased(KeyEvent e){
+            if (e.getKeyCode() == 57 || e.getKeyCode() == 105){ // 9 or Numpad 9
+                game.skipRound();
+            } else if (e.getKeyCode() == 10){ // Enter
+                game.startGame();
+            } else{
+                setDrivingControl(e, false);
+            }
+    }
 
     @Override
+    public void keyTyped(KeyEvent e){}
 
-    public void keyTyped(KeyEvent event) {}
-    private void setDrivingControl(int keyCode, boolean held) {
-
-        if (keyCode == 38) { // Up arrow
-
+    private void setDrivingControl(KeyEvent e, boolean held){
+        if (e.getKeyCode() == 38){ // Up arrow
             game.setAccelerating(0, held);
-
-
-        } else if (keyCode == 40) { // down arrow
-
+        }else if (e.getKeyCode() == 40){ // Down arrow
             game.setBraking(0, held);
-
-        } else if (keyCode == 37) { // left arrow
-
+        }else if (e.getKeyCode() == 37){ // Left arrow
             game.setSteeringLeft(0, held);
-
-
-        } else if (keyCode == 39) { // Right arrow
-
-
+        } else if (e.getKeyCode() == 39){ // Right arrow
             game.setSteeringRight(0, held);
-
-
-        } else if (keyCode == 87) { // W
-
-
+        } else if (e.getKeyCode() == 87){ // W
             game.setAccelerating(1, held);
-
-        } else if (keyCode == 83) { // S
-
-
+        } else if (e.getKeyCode() == 83){ // S
             game.setBraking(1, held);
-        } else if (keyCode == 65) { // a
+        }else if (e.getKeyCode() == 65){ // A
             game.setSteeringLeft(1, held);
-
-        } else if (keyCode == 68) { // D
-
-
+        }else if (e.getKeyCode() == 68){ // D
             game.setSteeringRight(1, held);
-
         }
     }
-    public void animate() {
-        while (true) {
 
-            try {
-
+    public void animate(){
+        while (true){
+            try{
                 Thread.sleep(16);
-
-            } catch (InterruptedException e) {
-
-
+            } catch (InterruptedException e){
                 Thread.currentThread().interrupt();
-
                 return;
             }
-            // Change rounds between updates.
-
-
-            if (skipPressed) {
-
-
-                skipPressed = false;
-
-                enterPressed = false;
-
-
-                game.skipRound();
-            } else if (enterPressed) {
-
-                enterPressed = false;
-
-
-                game.startGame();
-
-
+                game.update();
+                repaint();
             }
-            game.update();
-
-
-            repaint();
 
         }
     }
-}

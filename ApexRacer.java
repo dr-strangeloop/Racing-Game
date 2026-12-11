@@ -41,30 +41,52 @@ public class ApexRacer{
     private boolean[] accelerating = new boolean[2];
     private boolean[] braking = new boolean[2];
     private boolean[] steeringLeft = new boolean[2];
+
+
     private boolean[] steeringRight = new boolean[2];
+
+
     private double[] speed = new double[2];
     private double[] distance = new double[2];
+
+
     private int[] boostsLeft = new int[2];
+
     private int[] boostTime = new int[2];
+
     private int[] cooldown = new int[2];
+
     private int[] lastHits = new int[2];
 
     private int round = 1;
     private int[] roundWins = new int[2];
     private int raceLength;
+
+
     private double roadOffset;
     private int sceneryLength = 960;
+
+
     private double sceneryOffset;
+
     private int padY;
+
     private int padLane;
+
     private int raceState; //mode 0 = start, 1 = race, 2 = results
     private int winner;
+
+
     private int frames;
 
     private Color yellow = new Color(255, 255, 0);
+    
     private Color white = new Color(255, 255, 255);
+
     private Color cyan = new Color(0, 255, 255);
     private Color black = new Color(0, 0, 0);
+
+
     private Color darkGray = new Color(64, 64, 64);
 
     public ApexRacer(){

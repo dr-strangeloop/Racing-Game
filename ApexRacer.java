@@ -104,10 +104,6 @@ public class ApexRacer{
         return 216 + padLane * 80;
     }
 
-    private boolean matchWon(){
-        return roundWins[0] == 2 || roundWins[1] == 2;
-    }
-
     private void drawBackground(Graphics g, Screen screen){
         int image = round - 1;
         for (int y = (int)sceneryY - sceneryHeight; y < 600; y += sceneryHeight){
@@ -193,7 +189,7 @@ public class ApexRacer{
         g.setFont(new Font("Arial", Font.BOLD, 40));
         g.drawString("APEX RACER", 260, 220);
         g.setFont(new Font("Arial", Font.PLAIN, 19));
-        g.drawString("Win two rounds to win the match.", 260, 265);
+        g.drawString("Win the most rounds to win the match.", 260, 265);
         g.drawString("Player 1: arrow keys and M to boost", 245, 304);
         g.drawString("Player 2: WASD and Space to boost", 245, 332);
         g.drawString("Collect B pads to refill boost.", 245, 368);
@@ -205,8 +201,10 @@ public class ApexRacer{
         g.setFont(new Font("Arial", Font.BOLD, 30));
         if (winner == -1){
             g.drawString("ROUND " + round + " TIED", 253, 222);
-        } else if (matchWon()){
-            g.drawString("PLAYER " + (winner + 1) + " WINS THE MATCH", 161, 222);
+        } else if (round == 3 && roundWins[0] > roundWins[1]){
+            g.drawString("PLAYER 1 WINS THE MATCH", 161, 222);
+        } else if (round == 3){
+            g.drawString("PLAYER 2 WINS THE MATCH", 161, 222);
         } else{
             g.drawString("PLAYER " + (winner + 1) + " WINS ROUND " + round, 186, 222);
         }
@@ -215,7 +213,7 @@ public class ApexRacer{
         g.drawString("P1: " + (int)distance[0] + " m, " + traffic.getHits(0) + " hits", 270, 311);
         g.drawString("P2: " + (int)distance[1] + " m, " + traffic.getHits(1) + " hits", 270, 343);
 
-        if (matchWon() || (round == 3 && winner != -1)){
+        if (round == 3 && winner != -1){
             g.drawString("Press Enter for a new match", 272, 410);
         } else if (winner == -1){
             g.drawString("Press Enter to replay this round", 255, 410);
@@ -417,7 +415,7 @@ public class ApexRacer{
     }
 
     public void skipRound(){
-        if (round == 3 || matchWon()){
+        if (round == 3){
             round = 1;
             roundWins[0] = 0;
             roundWins[1] = 0;

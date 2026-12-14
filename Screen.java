@@ -30,48 +30,46 @@ public class Screen extends JPanel implements KeyListener{
         game.drawGame(g, this);
     }
 
-    private void setKey(int key, boolean held){
-        if (key == 38){ // Up arrow
+    private void setKey(KeyEvent e, boolean held){
+        if (e.getKeyCode() == 38){ // Up arrow
             game.setForward(0, held);
-        } else if (key == 40){ // Down arrow
+        } else if (e.getKeyCode() == 40){ // Down arrow
             game.setBrake(0, held);
-        } else if (key == 37){ // Left arrow
+        } else if (e.getKeyCode() == 37){ // Left arrow
             game.setLeft(0, held);
-        } else if (key == 39){ // Right arrow
+        } else if (e.getKeyCode() == 39){ // Right arrow
             game.setRight(0, held);
-        } else if (key == 87){ // W
+        } else if (e.getKeyCode() == 87){ // W
             game.setForward(1, held);
-        } else if (key == 83){ // S
+        } else if (e.getKeyCode() == 83){ // S
             game.setBrake(1, held);
-        } else if (key == 65){ // A
+        } else if (e.getKeyCode() == 65){ // A
             game.setLeft(1, held);
-        } else if (key == 68){ // D
+        } else if (e.getKeyCode() == 68){ // D
             game.setRight(1, held);
         }
     }
 
     @Override
     public void keyPressed(KeyEvent e){
-        int key = e.getKeyCode();
-        if (key == 77){ // M
+        if (e.getKeyCode() == 77){ // M
             game.useBoost(0);
-        } else if (key == 32){ // Space
+        } else if (e.getKeyCode() == 32){ // Space
             game.useBoost(1);
         } else{
-            setKey(key, true);
+            setKey(e, true);
         }
     }
 
     @Override
     //key released
     public void keyReleased(KeyEvent e){
-        int key = e.getKeyCode();
-        if (key == 57){ // 9 or Numpad 9
+        if (e.getKeyCode() == 57){ // 9 or Numpad 9
             game.skipRound();
-        } else if (key == 10){ // Enter
+        } else if (e.getKeyCode() == 10){ // Enter
             game.startGame();
         } else{
-            setKey(key, false);
+            setKey(e, false);
         }
     }
 

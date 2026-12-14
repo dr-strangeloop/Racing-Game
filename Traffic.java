@@ -36,21 +36,21 @@ public class Traffic {
         }
     }
 
-    //returns the hits for a player
+    //returns the hits for player 1 or player 2
     public int getHits(int player) {
-        if (player == 0) {
+        if (player == 1) {
             return p1Hits;
         }
         return p2Hits;
     }
 
     //adds a hit only once per bump
-    public void addHit(int player) {
-        if (player == 0 && !p1Bumped) {
+    private void addHit(int player) {
+        if (player == 1 && !p1Bumped) {
             p1Hits++;
             p1Bumped = true;
         }
-        if (player == 1 && !p2Bumped) {
+        if (player == 2 && !p2Bumped) {
             p2Hits++;
             p2Bumped = true;
         }
@@ -99,24 +99,24 @@ public class Traffic {
     }
 
     //moves all the traffic and counts hits
-    public void moveCars(double roadSpeed, Car[] players) {
+    public void moveCars(double roadSpeed, Car p1Car, Car p2Car) {
         for (int i = 0; i < cars.length; i++) {
-            cars[i].move(roadSpeed, players, cars);
+            cars[i].move(roadSpeed, p1Car, p2Car, cars);
         }
 
         //a car stopped right in front of a player counts as a hit
-        if (isBlocked(players[0])) {
-            addHit(0);
-        }
-        if (isBlocked(players[1])) {
+        if (isBlocked(p1Car)) {
             addHit(1);
+        }
+        if (isBlocked(p2Car)) {
+            addHit(2);
         }
 
         //once the player moves away the next bump can count
-        if (!isNear(players[0])) {
+        if (!isNear(p1Car)) {
             p1Bumped = false;
         }
-        if (!isNear(players[1])) {
+        if (!isNear(p2Car)) {
             p2Bumped = false;
         }
     }

@@ -143,7 +143,7 @@ public class Car {
     }
 
     //moves the car down depending on speed
-    public void move(double roadSpeed, Car[] players, Car[] cars) {
+    public void move(double roadSpeed, Car p1Car, Car p2Car, Car[] cars) {
         //faster traffic cars move down slower
         int down = (int) (roadSpeed * 0.5) + 3 - speed / 4;
         if (down < 1) {
@@ -158,9 +158,8 @@ public class Car {
         }
 
         //stop behind players and other traffic
-        for (int i = 0; i < players.length; i++) {
-            nextY = checkCar(players[i], nextY);
-        }
+        nextY = checkCar(p1Car, nextY);
+        nextY = checkCar(p2Car, nextY);
         for (int i = 0; i < cars.length; i++) {
             nextY = checkCar(cars[i], nextY);
         }

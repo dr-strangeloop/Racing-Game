@@ -1,192 +1,106 @@
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
-public class Traffic{
+public class Traffic {
 
     private Car[] cars;
+    private int p1Hits;
+    private int p2Hits;
+    private boolean p1Bumped;
+    private boolean p2Bumped;
 
-    //save bumps for each player
-    private boolean[] p1Bumps;
-    private boolean[] p2Bumps;
-    private int[] hits;
-
-    public Traffic(int round, BufferedImage[] trafficImages){
-
-        int carCount = 4;
+    public Traffic(int round, BufferedImage[] images) {
+        int count = 4;
         int gap = 230;
-        if (round == 2){
-
-            carCount = 7;
+        if (round == 2) {
+            count = 7;
             gap = 155;
-
-        }else if (round == 3){
-            carCount = 12;
+        } else if (round == 3) {
+            count = 12;
             gap = 95;
-
         }
-
-        cars = new Car[carCount];
-
-        p1Bumps = new boolean[carCount];
-
-        p2Bumps = new boolean[carCount];
-        hits = new int[2];
-
-        //stagger traffic across the five lanes
-        for (int i = 0; i < cars.length; i++){
+        // iteration for loop through lanes and y, where it changes based on how many cars are present. 
+        cars = new Car[count];
+        for (int i = 0; i < cars.length; i++) {
             int lane = (i * 2) % 5;
             int y = -100 - i * gap;
             int speed = 5 + i % 6;
-
-            int laneChangeType = 0;
-
-            if (round == 2){
-
-                laneChangeType = i % 2;
-
-            }else if (round == 3){
-                laneChangeType = 1;
-            }
-
-            cars[i] = new Car(lane, y, speed, laneChangeType, trafficImages);
-
+            cars[i] = new Car(lane, y, speed, images);
         }
-
+    }
+    public int getHits(int player) {
+        if (player == 0) {
+            return p1Hits;
+        }
+        return p2Hits;
     }
 
-    public void draw(Graphics graphics){
-        for (int i = 0; i < cars.length; i++){
-            cars[i].draw(graphics);
+    public void addHit(int player) {
+        if (player == 0 && !p1Bumped) {
+            p1Hits++;
+            p1Bumped = true;
         }
-
-    }
-
-    public void update(double roadSpeed, Car[] players){
-
-        //move each car once per frame
-
-        boolean[] moved = new boolean[cars.length];
-        //move the lowest car first
-
-        for (int count = 0; count < cars.length; count++){
-
-            int next = -1;
-
-            for (int i = 0; i < cars.length; i++){
-
-                if (!moved[i] && (next == -1 || cars[i].getY() > cars[next].getY())){
-
-                    next = i;
-
-                }
-
-            }
-            cars[next].move(roadSpeed, players, cars);
-
-            moved[next] = true;
-
-        }
-        for (int i = 0; i < cars.length; i++){
-
-            for (int playerNumber = 0; playerNumber < players.length; playerNumber++){
-
-                checkBumper(i, players[playerNumber], playerNumber);
-            }
-
+        if (player == 1 && !p2Bumped) {
+            p2Hits++;
+            p2Bumped = true;
         }
     }
 
-    //count a new bumper hit
-
-    private void checkBumper(int carIndex, Car player, int playerNumber){
-
-        Car opponent = cars[carIndex];
-
-        boolean[] bumps = p1Bumps;
-
-        if (playerNumber == 1){
-
-            bumps = p2Bumps;
-
-        }
-
-        int x = player.getX();
-        int y = player.getY();
-        int width = player.getWidth();
-
-        int height = player.getHeight();
-
-        if (opponent.isRightInFrontOf(player)){
-
-            if (!bumps[carIndex]){
-                hits[playerNumber]++;
-
-            }
-
-            bumps[carIndex] = true;
-        } else if (!opponent.overlaps(x - 8, y - 8, width + 16, height + 16)){
-
-            //count another bump only after the cars are 8 pixels apart
-
-            bumps[carIndex] = false;
-
-        }
-
-    }
-
-    public boolean canMoveTo(Car[] players, int playerNumber, int newX, int newY,
-            boolean countHit){
-
-        Car player = players[playerNumber];
-        boolean[] bumps = p1Bumps;
-
-        if (playerNumber == 1){
-
-            bumps = p2Bumps;
-        }
-        for (int i = 0; i < cars.length; i++){
-
-            if (cars[i].overlaps(newX, newY,
-                    player.getWidth(), player.getHeight())){
-
-                //count bumps from steering
-
-                if (countHit && !bumps[i]){
-
-                    hits[playerNumber]++;
-                    bumps[i] = true;
-
-                }
-
-                return false;
-
-            }
-
-        }
-
-        return true;
-
-    }
-
-    //look for a car against the front bumper
-
-    public boolean isPlayerBlocked(Car player){
-
-        for (Car opponent : cars){
-
-            if (opponent.isRightInFrontOf(player)){
-
+    public boolean isBlocked(Car player) {
+        for (int i = 0; i < cars.length; i++) {
+            if (cars[i].isBlocking(player)) {
                 return true;
             }
         }
-
+        return false;
+    }
+    // added hitbox + doesn't count hit more than once.
+    private boolean isNear(Car player) {
+        int x = player.getX() - 8;
+        int y = player.getY() - 8;
+        int width = player.getWidth() + 16;
+        int height = player.getHeight() + 16;
+        for (int i = 0; i < cars.length; i++) {
+            if (cars[i].touches(x, y, width, height)) {
+                return true;
+            }
+        }
         return false;
     }
 
-    public int getHits(int playerNumber){
+    public boolean canMove(Car player, int x, int y) {
+        for (int i = 0; i < cars.length; i++) {
+            if (cars[i].touches(x, y, player.getWidth(), player.getHeight())) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-        return hits[playerNumber];
+    public void draw(Graphics g, Screen screen) {
+        for (int i = 0; i < cars.length; i++) {
+            cars[i].draw(g, screen);
+        }
+    }
 
+    public void moveCars(double roadSpeed, Car[] players) {
+        for (int i = 0; i < cars.length; i++) {
+            cars[i].move(roadSpeed, players, cars);
+        }
+
+        if (isBlocked(players[0])) {
+            addHit(0);
+        }
+        if (isBlocked(players[1])) {
+            addHit(1);
+        }
+
+        if (!isNear(players[0])) {
+            p1Bumped = false;
+        }
+        if (!isNear(players[1])) {
+            p2Bumped = false;
+        }
     }
 
 }

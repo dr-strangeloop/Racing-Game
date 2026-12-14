@@ -4,8 +4,14 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 public class ApexRacer{
-    
-    //stuck speed is basically your speed d
+    private static final int START = 0;
+    private static final int RACING = 1;
+    private static final int RESULTS = 2;
+
+    private String[] roundNames = {"Countryside", "Desert", "Night City"};
+    private int[] roundLengths = {900, 1300, 1800};
+
+    // Maximum speed when stuck behind traffic
     private double stuckSpeed = 3.5;
 
     private BufferedImage lamborghiniImage = Car.loadImage("lamborghini-temerario-yellow.png");
@@ -38,55 +44,38 @@ public class ApexRacer{
     private Traffic traffic;
 
     //which keys each player is holding
-    private boolean[] accelerating = new boolean[2];
-    private boolean[] braking = new boolean[2];
-    private boolean[] steeringLeft = new boolean[2];
-
-
-    private boolean[] steeringRight = new boolean[2];
-
+    private boolean[] accel = new boolean[2];
+    private boolean[] brake = new boolean[2];
+    private boolean[] steerLeft = new boolean[2];
+    private boolean[] steerRight = new boolean[2];
 
     private double[] speed = new double[2];
-    private double[] distance = new double[2];
+    private double[] dist = new double[2];
 
-
-    private int[] boostsLeft = new int[2];
-
+    private int[] boostLeft = new int[2];
     private int[] boostTime = new int[2];
-
     private int[] cooldown = new int[2];
-
     private int[] lastHits = new int[2];
 
     private int round = 1;
     private int[] roundWins = new int[2];
     private int raceLength;
 
-
     private double roadOffset;
     private int sceneryLength = 960;
-
-
     private double sceneryOffset;
-
     private int padY;
-
     private int padLane;
 
-    private int raceState; //mode 0 = start, 1 = race, 2 = results
+    private int raceState = START;
     private int winner;
-
 
     private int frames;
 
     private Color yellow = new Color(255, 255, 0);
-    
     private Color white = new Color(255, 255, 255);
-
     private Color cyan = new Color(0, 255, 255);
     private Color black = new Color(0, 0, 0);
-
-
     private Color darkGray = new Color(64, 64, 64);
 
     public ApexRacer(){
@@ -95,12 +84,7 @@ public class ApexRacer{
 
     //put both players back on the starting line
     private void resetRound(){
-        raceLength = 900;
-        if (round == 2){
-            raceLength = 1300;
-        } else if (round == 3){
-            raceLength = 1800;
-        }
+        raceLength = roundLengths[round - 1];
 
         cars[0] = new Car(376, 400, lamborghiniImage);
         cars[1] = new Car(456, 400, ferrariImage);
@@ -108,15 +92,15 @@ public class ApexRacer{
 
         for (int p = 0; p < cars.length; p++){
             speed[p] = 7;
-            distance[p] = 0;
-            boostsLeft[p] = 1;
+            dist[p] = 0;
+            boostLeft[p] = 1;
             boostTime[p] = 0;
             cooldown[p] = 0;
             lastHits[p] = 0;
-            accelerating[p] = false;
-            braking[p] = false;
-            steeringLeft[p] = false;
-            steeringRight[p] = false;
+            accel[p] = false;
+            brake[p] = false;
+            steerLeft[p] = false;
+            steerRight[p] = false;
         }
         roadOffset = 0;
         sceneryOffset = 0;
@@ -135,9 +119,9 @@ public class ApexRacer{
         }
         drawCars(g);
         drawStats(g);
-        if (raceState == 0){
+        if (raceState == START){
             drawStart(g);
-        } else if (raceState == 2){
+        } else if (raceState == RESULTS){
             drawResults(g);
         }
     }
@@ -174,18 +158,12 @@ public class ApexRacer{
         }
     }
 
-    private String roundName(){
-        if (round == 1){
-            return "Countryside";
-        }
-        if (round == 2){
-            return "Desert";
-        }
-        return "Night City";
+    private int getPadX(){
+        return 216 + padLane * 80;
     }
 
     private void drawPad(Graphics g){
-        int x = 216 + padLane * 80;
+        int x = getPadX();
         g.setColor(cyan);
         g.fillRect(x, padY, 48, 36);
         g.setColor(black);
@@ -198,15 +176,12 @@ public class ApexRacer{
         g.fillRect(286, 10, 228, 32);
         g.setColor(white);
         g.setFont(new Font("Arial", Font.BOLD, 16));
-        String title = "Round " + round + "/3   " + roundName();
+        String title = "Round " + round + "/3   " + roundNames[round - 1];
         int titleWidth = g.getFontMetrics().stringWidth(title);
         g.drawString(title, 400 - titleWidth / 2, 31);
 
         for (int p = 0; p < cars.length; p++){
-            int x = 10;
-            if (p == 1){
-                x = 610;
-            }
+            int x = p == 0 ? 10 : 610;
 
             g.setColor(black);
             g.fillRect(x, 10, 180, 126);
@@ -214,7 +189,7 @@ public class ApexRacer{
             g.setFont(new Font("Arial", Font.BOLD, 14));
             g.drawString("PLAYER " + (p + 1), x + 10, 30);
             g.drawString("Speed: " + (int)(speed[p] * 20), x + 10, 50);
-            g.drawString("Distance: " + (int)distance[p] + "/" + raceLength, x + 10, 70);
+            g.drawString("Distance: " + (int)dist[p] + "/" + raceLength, x + 10, 70);
             g.drawString("Hits: " + traffic.getHits(p), x + 10, 90);
 
             if (boostTime[p] > 0){
@@ -222,17 +197,21 @@ public class ApexRacer{
             } else if (cooldown[p] > 0){
                 g.drawString("Cooling: " + cooldown[p], x + 10, 110);
             } else{
-                g.drawString("Boosts: " + boostsLeft[p], x + 10, 110);
+                g.drawString("Boosts: " + boostLeft[p], x + 10, 110);
             }
 
             g.drawString("Round wins: " + roundWins[p], x + 10, 129);
         }
     }
 
-    private void drawStart(Graphics g){
+    private void drawPanel(Graphics g){
         g.setColor(darkGray);
         g.fillRect(130, 160, 540, 300);
         g.setColor(white);
+    }
+
+    private void drawStart(Graphics g){
+        drawPanel(g);
         g.setFont(new Font("Arial", Font.BOLD, 40));
         g.drawString("APEX RACER", 260, 220);
         g.setFont(new Font("Arial", Font.PLAIN, 19));
@@ -244,9 +223,7 @@ public class ApexRacer{
     }
 
     private void drawResults(Graphics g){
-        g.setColor(darkGray);
-        g.fillRect(130, 160, 540, 300);
-        g.setColor(white);
+        drawPanel(g);
         g.setFont(new Font("Arial", Font.BOLD, 30));
         if (winner == -1){
             g.drawString("ROUND " + round + " TIED", 253, 222);
@@ -257,8 +234,8 @@ public class ApexRacer{
         }
         g.setFont(new Font("Arial", Font.PLAIN, 20));
         g.drawString("Time: " + frames / 60 + " seconds", 300, 274);
-        g.drawString("P1: " + (int)distance[0] + " m, " + traffic.getHits(0) + " hits", 270, 311);
-        g.drawString("P2: " + (int)distance[1] + " m, " + traffic.getHits(1) + " hits", 270, 343);
+        g.drawString("P1: " + (int)dist[0] + " m, " + traffic.getHits(0) + " hits", 270, 311);
+        g.drawString("P2: " + (int)dist[1] + " m, " + traffic.getHits(1) + " hits", 270, 343);
 
         if (matchWon() || (round == 3 && winner != -1)){
             g.drawString("Press Enter for a new match", 272, 410);
@@ -270,14 +247,14 @@ public class ApexRacer{
     }
 
     public void update(){
-        if (raceState != 1){
+        if (raceState != RACING){
             return;
         }
         frames++;
-        changeSpeed(0, accelerating[0], braking[0]);
-        changeSpeed(1, accelerating[1], braking[1]);
-        steerCar(0, steeringLeft[0], steeringRight[0]);
-        steerCar(1, steeringLeft[1], steeringRight[1]);
+        for (int p = 0; p < cars.length; p++){
+            changeSpeed(p);
+            steerCar(p);
+        }
         showLead();
         moveTraffic();
         if (round < 3){
@@ -288,13 +265,8 @@ public class ApexRacer{
 
     private void showLead(){
         //limit the lead to 70 pixels
-        int leadPixels = (int)((distance[0] - distance[1]) * 0.3);
-        if (leadPixels > 70){
-            leadPixels = 70;
-        }
-        if (leadPixels < -70){
-            leadPixels = -70;
-        }
+        int leadPixels = (int)((dist[0] - dist[1]) * 0.3);
+        leadPixels = Math.max(-70, Math.min(70, leadPixels));
         slideY(0, 400 - leadPixels);
         slideY(1, 400 + leadPixels);
     }
@@ -303,12 +275,7 @@ public class ApexRacer{
         Car car = cars[player];
         int x = car.getX();
         int y = car.getY();
-        int direction = 0;
-        if (targetY < y){
-            direction = -1;
-        } else if (targetY > y){
-            direction = 1;
-        }
+        int direction = Integer.compare(targetY, y);
 
         //stay behind traffic as the lead changes
         if (direction > 0 && traffic.isPlayerBlocked(car)){
@@ -329,16 +296,9 @@ public class ApexRacer{
     private void moveTraffic(){
         double roadSpeed = (speed[0] + speed[1]) / 2;
         double scrollStep = roadSpeed * 0.4;
-        roadOffset += scrollStep;
-        sceneryOffset += scrollStep;
-
-        //loop the lane markings and scenery
-        if (roadOffset >= 60){
-            roadOffset -= 60;
-        }
-        if (sceneryOffset >= sceneryLength){
-            sceneryOffset -= sceneryLength;
-        }
+        // Wrap the lane markings and scenery as they scroll.
+        roadOffset = (roadOffset + scrollStep) % 60;
+        sceneryOffset = (sceneryOffset + scrollStep) % sceneryLength;
 
         traffic.update(roadSpeed, cars);
         for (int p = 0; p < cars.length; p++){
@@ -356,7 +316,8 @@ public class ApexRacer{
             int otherP = 1 - p;
             Car car = cars[p];
             Car other = cars[otherP];
-            if (car.getY() == other.getY() + other.getHeight() && wouldOverlap(car, other, car.getX(), car.getY() - 1)){
+            if (car.getY() == other.getY() + other.getHeight()
+                    && other.overlaps(car.getX(), car.getY() - 1, car.getWidth(), 1)){
                 speed[p] = Math.min(speed[p], speed[otherP]);
             }
         }
@@ -364,17 +325,12 @@ public class ApexRacer{
 
     private void updateBoostPad(){
         padY += 3; //slower than the traffic cars
-        int padX = 216 + padLane * 80;
+        int padX = getPadX();
         for (int p = 0; p < cars.length; p++){
-            Car car = cars[p];
-            boolean crossesPadX = car.getX() < padX + 48 && car.getX() + car.getWidth() > padX;
-            boolean crossesPadY = car.getY() < padY + 36 && car.getY() + car.getHeight() > padY;
-            if (crossesPadX && crossesPadY){
-                if (boostsLeft[p] < 2){
-                    boostsLeft[p]++;
-                }
+            if (cars[p].overlaps(padX, padY, 48, 36)){
+                boostLeft[p] = Math.min(2, boostLeft[p] + 1);
                 resetPad();
-                break;
+                return;
             }
         }
         if (padY > 600){
@@ -390,25 +346,27 @@ public class ApexRacer{
     //check who reached the finish
     private void updateDistance(){
         for (int p = 0; p < cars.length; p++){
-            distance[p] += speed[p] * 0.09;
+            dist[p] += speed[p] * 0.09;
         }
-        if (distance[0] >= raceLength || distance[1] >= raceLength){
-            if (distance[0] > distance[1]){
-                winner = 0;
-            } else if (distance[1] > distance[0]){
-                winner = 1;
-            }
-            if (winner != -1){
-                roundWins[winner]++;
-            }
-            raceState = 2;
+        if (dist[0] < raceLength && dist[1] < raceLength){
+            return;
         }
+
+        if (dist[0] > dist[1]){
+            winner = 0;
+        } else if (dist[1] > dist[0]){
+            winner = 1;
+        }
+        if (winner != -1){
+            roundWins[winner]++;
+        }
+        raceState = RESULTS;
     }
 
-    private void changeSpeed(int player, boolean accelerate, boolean brake){
-        if (accelerate){
+    private void changeSpeed(int player){
+        if (accel[player]){
             speed[player] += 0.15;
-        } else if (brake){
+        } else if (brake[player]){
             speed[player] -= 0.3;
         } else{
             speed[player] -= 0.03;
@@ -422,27 +380,19 @@ public class ApexRacer{
         } else if (cooldown[player] > 0){
             cooldown[player]--;
         }
-        int maxSpeed = 25;
-        if (boostTime[player] > 0){
-            maxSpeed = 30;
-        }
-        if (speed[player] > maxSpeed){
-            speed[player] = maxSpeed;
-        }
-        if (speed[player] < 0){
-            speed[player] = 0;
-        }
+        int maxSpeed = boostTime[player] > 0 ? 30 : 25;
+        speed[player] = Math.max(0, Math.min(maxSpeed, speed[player]));
     }
 
-    private void steerCar(int player, boolean goLeft, boolean goRight){
+    private void steerCar(int player){
         Car car = cars[player];
-        if (goLeft){
+        if (steerLeft[player]){
             int x = car.getX() - car.getSpeed();
             if (canMoveCar(player, x, car.getY(), true)){
                 car.moveLeft();
             }
         }
-        if (goRight){
+        if (steerRight[player]){
             int x = car.getX() + car.getSpeed();
             if (canMoveCar(player, x, car.getY(), true)){
                 car.moveRight();
@@ -454,21 +404,15 @@ public class ApexRacer{
         Car car = cars[player];
         Car other = cars[1 - player];
         //only traffic adds to the hit count
-        if (wouldOverlap(car, other, x, y)){
+        if (other.overlaps(x, y, car.getWidth(), car.getHeight())){
             return false;
         }
         return traffic.canMoveTo(cars, player, x, y, countHit);
     }
 
-    private boolean wouldOverlap(Car car, Car other, int x, int y){
-        boolean overlapsX = x < other.getX() + other.getWidth() && x + car.getWidth() > other.getX();
-        boolean overlapsY = y < other.getY() + other.getHeight() && y + car.getHeight() > other.getY();
-        return overlapsX && overlapsY;
-    }
-
     public void useBoost(int player){
-        if (raceState == 1 && boostsLeft[player] > 0 && boostTime[player] == 0 && cooldown[player] == 0){
-            boostsLeft[player]--;
+        if (raceState == RACING && boostLeft[player] > 0 && boostTime[player] == 0 && cooldown[player] == 0){
+            boostLeft[player]--;
             boostTime[player] = 120;
             speed[player] += 5;
         }
@@ -478,51 +422,42 @@ public class ApexRacer{
         return roundWins[0] == 2 || roundWins[1] == 2;
     }
 
-    private void resetMatch(){
-        round = 1;
-        roundWins[0] = 0;
-        roundWins[1] = 0;
-        resetRound();
-    }
-
     public void startGame(){
-        if (raceState == 2){
-            if (matchWon() || (round == 3 && winner != -1)){
-                resetMatch();
-            } else{
-                if (winner != -1){
-                    round++;
-                }
-                resetRound();
-            }
+        if (raceState == RESULTS && winner != -1){
+            skipRound();
+            return;
         }
-        raceState = 1;
+        if (raceState == RESULTS){
+            resetRound();
+        }
+        raceState = RACING;
     }
 
     public void skipRound(){
         if (round == 3 || matchWon()){
-            resetMatch();
+            round = 1;
+            roundWins[0] = 0;
+            roundWins[1] = 0;
         } else{
             round++;
-            resetRound();
         }
-        raceState = 1;
+        resetRound();
+        raceState = RACING;
     }
 
     public void setAccelerating(int player, boolean held){
-        accelerating[player] = held && raceState == 1;
+        accel[player] = held && raceState == RACING;
     }
 
     public void setBraking(int player, boolean held){
-        braking[player] = held && raceState == 1;
+        brake[player] = held && raceState == RACING;
     }
 
     public void setSteeringLeft(int player, boolean held){
-        steeringLeft[player] = held && raceState == 1;
+        steerLeft[player] = held && raceState == RACING;
     }
 
     public void setSteeringRight(int player, boolean held){
-        steeringRight[player] = held && raceState == 1;
+        steerRight[player] = held && raceState == RACING;
     }
-
 }

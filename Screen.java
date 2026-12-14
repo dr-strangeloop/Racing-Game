@@ -34,21 +34,19 @@ public class Screen extends JPanel implements KeyListener{
 
     @Override
     public void keyPressed(KeyEvent e){
-        synchronized (game){
-            if (e.getKeyCode() == 77){ // M
-                game.useBoost(0);
-            }else if (e.getKeyCode() == 32){ //Space
-                game.useBoost(1);
-            }else{
-                setDrivingControl(e, true);
-            }
-        }
+        if (e.getKeyCode() == 77){ // M
+            game.useBoost(0);
+        }else if (e.getKeyCode() == 32){ //Space
+            game.useBoost(1);
+        }else{
+            setDrivingControl(e, true);
+
     }
 
     @Override
     //key released
     public void keyReleased(KeyEvent e){
-            if (e.getKeyCode() == 57 || e.getKeyCode() == 105){ // 9 or Numpad 9
+            if (e.getKeyCode() == 57){ // 9 or Numpad 9
                 game.skipRound();
             } else if (e.getKeyCode() == 10){ // Enter
                 game.startGame();

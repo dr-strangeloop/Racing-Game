@@ -4,9 +4,9 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 
 public class ApexRacer{
-    private static final int START = 0;
-    private static final int RACING = 1;
-    private static final int RESULTS = 2;
+    private int start = 0;
+    private int racing = 1;
+    private int results = 2;
 
     private String[] roundNames = {"Countryside", "Desert", "Night City"};
     private int[] roundLengths = {900, 1300, 1800};
@@ -67,7 +67,7 @@ public class ApexRacer{
     private int padY;
     private int padLane;
 
-    private int raceState = START;
+    private int raceState = start;
     private int winner;
 
     private int frames;
@@ -119,9 +119,9 @@ public class ApexRacer{
         }
         drawCars(g);
         drawStats(g);
-        if (raceState == START){
+        if (raceState == start){
             drawStart(g);
-        } else if (raceState == RESULTS){
+        } else if (raceState == results){
             drawResults(g);
         }
     }
@@ -247,7 +247,7 @@ public class ApexRacer{
     }
 
     public void update(){
-        if (raceState != RACING){
+        if (raceState != racing){
             return;
         }
         frames++;
@@ -360,7 +360,7 @@ public class ApexRacer{
         if (winner != -1){
             roundWins[winner]++;
         }
-        raceState = RESULTS;
+        raceState = results;
     }
 
     private void changeSpeed(int player){
@@ -411,7 +411,7 @@ public class ApexRacer{
     }
 
     public void useBoost(int player){
-        if (raceState == RACING && boostLeft[player] > 0 && boostTime[player] == 0 && cooldown[player] == 0){
+        if (raceState == racing && boostLeft[player] > 0 && boostTime[player] == 0 && cooldown[player] == 0){
             boostLeft[player]--;
             boostTime[player] = 120;
             speed[player] += 5;
@@ -423,14 +423,14 @@ public class ApexRacer{
     }
 
     public void startGame(){
-        if (raceState == RESULTS && winner != -1){
+        if (raceState == results && winner != -1){
             skipRound();
             return;
         }
-        if (raceState == RESULTS){
+        if (raceState == results){
             resetRound();
         }
-        raceState = RACING;
+        raceState = racing;
     }
 
     public void skipRound(){
@@ -442,22 +442,22 @@ public class ApexRacer{
             round++;
         }
         resetRound();
-        raceState = RACING;
+        raceState = racing;
     }
 
     public void setAccelerating(int player, boolean held){
-        accel[player] = held && raceState == RACING;
+        accel[player] = held && raceState == racing;
     }
 
     public void setBraking(int player, boolean held){
-        brake[player] = held && raceState == RACING;
+        brake[player] = held && raceState == racing;
     }
 
     public void setSteeringLeft(int player, boolean held){
-        steerLeft[player] = held && raceState == RACING;
+        steerLeft[player] = held && raceState == racing;
     }
 
     public void setSteeringRight(int player, boolean held){
-        steerRight[player] = held && raceState == RACING;
+        steerRight[player] = held && raceState == racing;
     }
 }

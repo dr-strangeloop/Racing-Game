@@ -5,12 +5,10 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 public class Car {
-
     private int x;
     private int y;
     private int width;
     private int height;
-    private int steer;
     private BufferedImage image;
 
     private BufferedImage[] images;
@@ -31,10 +29,6 @@ public class Car {
 
     public int getHeight() {
         return height;
-    }
-
-    public int getSteer() {
-        return steer;
     }
 
     public int getLane() {
@@ -73,7 +67,6 @@ public class Car {
         image = carImage;
         width = 48;
         height = 84;
-        steer = 4;
     }
 
     public Car(int startLane, int startY, int startSpeed, BufferedImage[] allImages) {
@@ -81,7 +74,6 @@ public class Car {
         y = startY;
         speed = startSpeed;
         images = allImages;
-        steer = 4;
         pickImage();
         x = 240 + lane * 80 - width / 2;
     }
@@ -91,21 +83,21 @@ public class Car {
     }
 
     public void moveLeft() {
-        if (x - steer >= 210) {
-            x = x - steer;
+        if (x - 4 >= 210) {
+            x = x - 4;
         }
     }
 
     public void moveRight() {
-        if (x + width + steer <= 590) {
-            x = x + steer;
+        if (x + width + 4 <= 590) {
+            x = x + 4;
         }
     }
-
+    //checks if touching other car
     public boolean touches(int x2, int y2, int width2, int height2) {
         return x < x2 + width2 && x + width > x2 && y < y2 + height2 && y + height > y2;
     }
-
+    // if another car is blocking
     public boolean isBlocking(Car player) {
         return y + height == player.getY() && x < player.getX() + player.getWidth() && x + width > player.getX();
     }
@@ -116,7 +108,7 @@ public class Car {
         }
         return nextY;
     }
-
+    //resets the car back at top
     private void reset(Car[] cars) {
         pickImage();
         lane = (int) (Math.random() * 5);
@@ -130,7 +122,7 @@ public class Car {
             }
         }
     }
-
+    //moves the car down depending on speed
     public void move(double roadSpeed, Car[] players, Car[] cars) {
         int down = (int) (roadSpeed * 0.5) + 3 - speed / 4;
         if (down < 1) {

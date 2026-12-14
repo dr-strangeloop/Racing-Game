@@ -54,8 +54,8 @@ public class ApexRacer{
     private double roadY;
     private int sceneryHeight = 960;
     private double sceneryY;
-    private int padY;
-    private int padLane;
+    private int boostPadY;
+    private int boostPadLane;
 
     private int state = start;
     private int winner;
@@ -90,8 +90,8 @@ public class ApexRacer{
         }
         roadY = 0;
         sceneryY = 0;
-        padY = -150;
-        padLane = 1;
+        boostPadY = -150;
+        boostPadLane = 1;
         frames = 0;
         winner = -1;
     }
@@ -100,8 +100,8 @@ public class ApexRacer{
         resetRound();
     }
 
-    private int getPadX(){
-        return 216 + padLane * 80;
+    private int getBoostPadX(){
+        return 216 + boostPadLane * 80;
     }
 
     private void drawBackground(Graphics g, Screen screen){
@@ -123,12 +123,12 @@ public class ApexRacer{
         }
     }
 
-    private void drawPad(Graphics g){
-        int x = getPadX();
+    private void drawBoostPad(Graphics g){
+        int x = getBoostPadX();
         g.setColor(blueish);
-        g.fillRect(x, padY, 48, 36);
+        g.fillRect(x, boostPadY, 48, 36);
         g.setColor(black);
-        g.drawString("B", x + 19, padY + 24);
+        g.drawString("B", x + 19, boostPadY + 24);
     }
 
     private void drawCars(Graphics g, Screen screen){
@@ -227,7 +227,7 @@ public class ApexRacer{
         drawRoad(g);
         traffic.draw(g, screen);
         if (round < 3){
-            drawPad(g);
+            drawBoostPad(g);
         }
         drawCars(g, screen);
         drawStats(g);
@@ -266,7 +266,7 @@ public class ApexRacer{
         }
 
         //check one pixel at a time
-        for (int i = 0; i < car.getSteer() && y != targetY; i++){
+        for (int i = 0; i < 4 && y != targetY; i++){
             int nextY = y + direction;
             if (!canMove(player, x, nextY, false)){
                 break;
@@ -287,13 +287,13 @@ public class ApexRacer{
     private void steer(int player){
         Car car = cars[player];
         if (moveLeft[player]){
-            int x = car.getX() - car.getSteer();
+            int x = car.getX() - 4;
             if (canMove(player, x, car.getY(), true)){
                 car.moveLeft();
             }
         }
         if (moveRight[player]){
-            int x = car.getX() + car.getSteer();
+            int x = car.getX() + 4;
             if (canMove(player, x, car.getY(), true)){
                 car.moveRight();
             }
@@ -349,23 +349,23 @@ public class ApexRacer{
         }
     }
 
-    private void resetPad(){
-        padY = -200;
-        padLane = (int)(Math.random() * 5);
+    private void resetBoostPad(){
+        boostPadY = -200;
+        boostPadLane = (int)(Math.random() * 5);
     }
 
-    private void movePad(){
-        padY += 3; //slower than the traffic cars
-        int x = getPadX();
+    private void moveBoostPad(){
+        boostPadY += 3; //slower than the traffic cars
+        int x = getBoostPadX();
         for (int player = 0; player < cars.length; player++){
-            if (cars[player].touches(x, padY, 48, 36)){
+            if (cars[player].touches(x, boostPadY, 48, 36)){
                 boosts[player] = Math.min(2, boosts[player] + 1);
-                resetPad();
+                resetBoostPad();
                 return;
             }
         }
-        if (padY > 600){
-            resetPad();
+        if (boostPadY > 600){
+            resetBoostPad();
         }
     }
 
@@ -401,7 +401,7 @@ public class ApexRacer{
         showLead();
         moveTraffic();
         if (round < 3){
-            movePad();
+            moveBoostPad();
         }
         addDistance();
     }

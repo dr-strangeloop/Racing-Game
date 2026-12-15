@@ -1,4 +1,8 @@
 import java.awt.Graphics;
+// The following imports allow use of imported images
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 
 public class Car {
@@ -9,10 +13,22 @@ public class Car {
     private int height;
     private BufferedImage image;
 
-    //only used for traffic cars
-    private BufferedImage[] images;
-    private int lane;
-    private int speed;
+    //constructor
+    public Car(int startX, int startY, String fileName) {
+        x = startX;
+        y = startY;
+
+        //instantiate the image object
+        try {
+            image = ImageIO.read(new File("Images/" + fileName));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        //the car is the same size as its picture
+        width = image.getWidth();
+        height = image.getHeight();
+    }
 
     //getter methods
     public int getX() {
@@ -31,53 +47,9 @@ public class Car {
         return height;
     }
 
-    public int getLane() {
-        return lane;
-    }
-
-    //moves the car to a new spot
-    public void setPosition(int newX, int newY) {
-        x = newX;
-        y = newY;
-    }
-
-    //picks a random traffic picture
-    private void pickImage() {
-        int i = (int) (Math.random() * images.length);
-        image = images[i];
-        //first two pictures are trucks so they are bigger
-        if (i < 2) {
-            width = 64;
-            height = 126;
-        } else {
-            width = 48;
-            height = 84;
-        }
-    }
-
-    //constructor for player car
-    public Car(int startX, int startY, BufferedImage carImage) {
-        x = startX;
-        y = startY;
-        image = carImage;
-        width = 48;
-        height = 84;
-    }
-
-    //constructor for traffic car
-    public Car(int startLane, int startY, int startSpeed, BufferedImage[] allImages) {
-        lane = startLane;
-        y = startY;
-        speed = startSpeed;
-        images = allImages;
-        pickImage();
-        //puts the car in the middle of its lane
-        x = 240 + lane * 80 - width / 2;
-    }
-
     //draws the car
     public void draw(Graphics g, Screen screen) {
-        g.drawImage(image, x, y, width, height, screen);
+        g.drawImage(image, x, y, screen);
     }
 
     //moves left but stays on the road
@@ -94,62 +66,29 @@ public class Car {
         }
     }
 
-    //checks if touching other car
+    //moves the car to a new height
+    public void setY(int newY) {
+        y = newY;
+    }
+
+    //puts the car in the middle of a lane (0 to 4)
+    public void moveToLane(int lane, int newY) {
+        x = 240 + lane * 80 - width / 2;
+        y = newY;
+    }
+
+    //checks if this car is touching a box
     public boolean touches(int x2, int y2, int width2, int height2) {
         return x < x2 + width2 && x + width > x2 && y < y2 + height2 && y + height > y2;
     }
 
-    //checks if this car is right in front of the player's bumper
-    public boolean isBlocking(Car player) {
-        return y + height == player.getY() && x < player.getX() + player.getWidth() && x + width > player.getX();
+    //checks if this car is in the same lane as another car (they line up left to right)
+    public boolean sharesLane(int x2, int width2) {
+        return x < x2 + width2 && x + width > x2;
     }
 
-    //stops the car right behind another car so they don't crash
-    private int checkCar(Car other, int nextY) {
-        if (other.getY() >= y + height && other.touches(x, nextY, width, height)) {
-            return other.getY() - height;
-        }
-        return nextY;
+    //checks if this car is sitting right on the front bumper of a player
+    public boolean isBlocking(int x2, int y2, int width2) {
+        return y + height == y2 && sharesLane(x2, width2);
     }
-
-    //resets the car back at top
-    private void reset(Car[] cars) {
-        pickImage();
-        lane = (int) (Math.random() * 5);
-        x = 240 + lane * 80 - width / 2;
-        y = -200 - (int) (Math.random() * 300);
-
-        //makes sure it starts above other cars in the same lane
-        for (int i = 0; i < cars.length; i++) {
-            int aboveY = cars[i].getY() - height;
-            if (cars[i].getLane() == lane && aboveY < y) {
-                y = aboveY;
-            }
-        }
-    }
-
-    //moves the car down depending on speed
-    public void move(double roadSpeed, Car p1Car, Car p2Car, Car[] cars) {
-        //faster traffic cars move down slower
-        int down = (int) (roadSpeed / 40) + 3 - speed / 4;
-        if (down < 1) {
-            down = 1;
-        }
-        int nextY = y + down;
-
-        //goes back to the top after leaving the screen
-        if (nextY > 650) {
-            reset(cars);
-        } else {
-            //stop behind players and other traffic
-            nextY = checkCar(p1Car, nextY);
-            nextY = checkCar(p2Car, nextY);
-            for (int i = 0; i < cars.length; i++) {
-                nextY = checkCar(cars[i], nextY);
-            }
-            y = nextY;
-        }
-    }
-
-
 }

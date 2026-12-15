@@ -9,35 +9,27 @@ import java.awt.image.BufferedImage;
 
 public class ApexRacer{
     //game states
-    private int start = 0;
-    private int racing = 1;
-    private int results = 2;
-    private int state = start;
+    private int start;
+    private int racing;
+    private int results;
+    private int gameOver;
+    private int state;
 
     //round info
-    private int round = 1;
-    private String[] roundNames = {"Countryside", "Desert", "Night City"};
-    private int[] roundLengths = {900, 1300, 1800};
+    private int round;
+    private String roundName;
     private int raceLength;
     private int frames;
 
     //who won the round: 1 is player 1, 2 is player 2, 0 is a tie
     private int winner;
 
-
-    //max speed when behind traffic
-    private double stuckSpeed = 70;
-
-    //player car pictures
-    private BufferedImage p1Image;
-    private BufferedImage p2Image;
+    //max speed when stuck behind traffic
+    private double stuckSpeed;
 
     //road and roadside pictures for each round
     private BufferedImage[] roadImages;
     private BufferedImage[] sideImages;
-
-    //traffic car pictures, the first two are the bigger trucks
-    private BufferedImage[] trafficImages;
 
     //the two player cars and the traffic
     private Car p1Car;
@@ -54,7 +46,7 @@ public class ApexRacer{
     private int p1Boosts;
     private int p1BoostTime;
     private int p1Cooldown;
-    private int p1LastHits;
+    private int p1Hits;
     private int p1Wins;
 
     //player 2 info
@@ -67,7 +59,7 @@ public class ApexRacer{
     private int p2Boosts;
     private int p2BoostTime;
     private int p2Cooldown;
-    private int p2LastHits;
+    private int p2Hits;
     private int p2Wins;
 
     //how far the lane lines and scenery have scrolled
@@ -79,11 +71,11 @@ public class ApexRacer{
     private int boostPadY;
 
     //colors
-    private Color yellow = new Color(255, 255, 0);
-    private Color white = new Color(255, 255, 255);
-    private Color blueish = new Color(0, 255, 255);
-    private Color black = new Color(0, 0, 0);
-    private Color gray = new Color(64, 64, 64);
+    private Color yellow;
+    private Color white;
+    private Color blueish;
+    private Color black;
+    private Color gray;
 
     //sends the boost pad to the top in a random lane
     private void resetBoostPad(){
@@ -93,16 +85,27 @@ public class ApexRacer{
 
     //put both players back on the starting line
     private void resetRound(){
-        raceLength = roundLengths[round - 1];
+        //each round has its own name and length
+        if (round == 1){
+            roundName = "Countryside";
+            raceLength = 900;
+        } else if (round == 2){
+            roundName = "Desert";
+            raceLength = 1300;
+        } else{
+            roundName = "Night City";
+            raceLength = 1800;
+        }
+
         frames = 0;
         winner = 0;
         roadY = 0;
         sceneryY = 0;
         resetBoostPad();
 
-        p1Car = new Car(376, 400, p1Image);
-        p2Car = new Car(456, 400, p2Image);
-        traffic = new Traffic(round, trafficImages);
+        p1Car = new Car(376, 400, "lamborghini-temerario-yellow.png");
+        p2Car = new Car(456, 400, "car.png");
+        traffic = new Traffic(round);
 
         p1Forward = false;
         p1Brake = false;
@@ -113,7 +116,7 @@ public class ApexRacer{
         p1Boosts = 1;
         p1BoostTime = 0;
         p1Cooldown = 0;
-        p1LastHits = 0;
+        p1Hits = 0;
 
         p2Forward = false;
         p2Brake = false;
@@ -124,20 +127,32 @@ public class ApexRacer{
         p2Boosts = 1;
         p2BoostTime = 0;
         p2Cooldown = 0;
-        p2LastHits = 0;
+        p2Hits = 0;
     }
 
     //constructor
     public ApexRacer(){
+        //game states: start screen, racing, round results, and the end screen
+        start = 0;
+        racing = 1;
+        results = 2;
+        gameOver = 3;
+        state = start;
+
+        round = 1;
+        stuckSpeed = 70;
+
+        yellow = new Color(255, 255, 0);
+        white = new Color(255, 255, 255);
+        blueish = new Color(0, 255, 255);
+        black = new Color(0, 0, 0);
+        gray = new Color(64, 64, 64);
+
         roadImages = new BufferedImage[3];
         sideImages = new BufferedImage[3];
-        trafficImages = new BufferedImage[7];
 
         //instantiate the image objects
         try {
-            p1Image = ImageIO.read(new File("Images/lamborghini-temerario-yellow.png"));
-            p2Image = ImageIO.read(new File("Images/car.png"));
-
             roadImages[0] = ImageIO.read(new File("Images/countryside-road.png"));
             roadImages[1] = ImageIO.read(new File("Images/desert-road.png"));
             roadImages[2] = ImageIO.read(new File("Images/night-city-road.png"));
@@ -145,14 +160,6 @@ public class ApexRacer{
             sideImages[0] = ImageIO.read(new File("Images/countryside-roadside.png"));
             sideImages[1] = ImageIO.read(new File("Images/desert-roadside.png"));
             sideImages[2] = ImageIO.read(new File("Images/night-city-roadside.png"));
-
-            trafficImages[0] = ImageIO.read(new File("Images/pickup-truck-graphite.png"));
-            trafficImages[1] = ImageIO.read(new File("Images/box-truck-white.png"));
-            trafficImages[2] = ImageIO.read(new File("Images/sedan-black.png"));
-            trafficImages[3] = ImageIO.read(new File("Images/wagon-white.png"));
-            trafficImages[4] = ImageIO.read(new File("Images/hatchback-white.png"));
-            trafficImages[5] = ImageIO.read(new File("Images/minivan-black.png"));
-            trafficImages[6] = ImageIO.read(new File("Images/suv-black.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -160,29 +167,46 @@ public class ApexRacer{
         resetRound();
     }
 
-    //draws the stats box for one player
-    private void drawPlayerBox(Graphics g, int x, int player, double speed, double distance, int boostTime, int cooldown, int boosts, int wins){
-        g.setColor(black);
-        g.fillRect(x, 10, 180, 126);
-        g.setColor(white);
+    //draws the stats boxes for both players
+    private void drawStats(Graphics g){
         g.setFont(new Font("Arial", Font.BOLD, 14));
-        g.drawString("PLAYER " + player, x + 10, 30);
-        g.drawString("Speed: " + (int) speed, x + 10, 50);
-        g.drawString("Distance: " + (int) distance + "/" + raceLength, x + 10, 70);
-        g.drawString("Hits: " + traffic.getHits(player), x + 10, 90);
 
-        if (boostTime > 0){
-            g.drawString("BOOSTING", x + 10, 110);
-        } else if (cooldown > 0){
-            g.drawString("Cooling: " + cooldown, x + 10, 110);
+        //player 1 box on the left
+        g.setColor(black);
+        g.fillRect(10, 10, 180, 126);
+        g.setColor(white);
+        g.drawString("PLAYER 1", 20, 30);
+        g.drawString("Speed: " + (int) p1Speed, 20, 50);
+        g.drawString("Distance: " + (int) p1Distance + "/" + raceLength, 20, 70);
+        g.drawString("Hits: " + p1Hits, 20, 90);
+        if (p1BoostTime > 0){
+            g.drawString("BOOSTING", 20, 110);
+        } else if (p1Cooldown > 0){
+            g.drawString("Cooling: " + p1Cooldown, 20, 110);
         } else{
-            g.drawString("Boosts: " + boosts, x + 10, 110);
+            g.drawString("Boosts: " + p1Boosts, 20, 110);
         }
+        g.drawString("Round wins: " + p1Wins, 20, 129);
 
-        g.drawString("Round wins: " + wins, x + 10, 129);
+        //player 2 box on the right
+        g.setColor(black);
+        g.fillRect(610, 10, 180, 126);
+        g.setColor(white);
+        g.drawString("PLAYER 2", 620, 30);
+        g.drawString("Speed: " + (int) p2Speed, 620, 50);
+        g.drawString("Distance: " + (int) p2Distance + "/" + raceLength, 620, 70);
+        g.drawString("Hits: " + p2Hits, 620, 90);
+        if (p2BoostTime > 0){
+            g.drawString("BOOSTING", 620, 110);
+        } else if (p2Cooldown > 0){
+            g.drawString("Cooling: " + p2Cooldown, 620, 110);
+        } else{
+            g.drawString("Boosts: " + p2Boosts, 620, 110);
+        }
+        g.drawString("Round wins: " + p2Wins, 620, 129);
     }
 
-    //draws the gray box with the start screen or the results screen
+    //draws the gray box with the start screen, the round results, or the end screen
     private void drawPanel(Graphics g){
         g.setColor(gray);
         g.fillRect(130, 160, 540, 300);
@@ -192,33 +216,46 @@ public class ApexRacer{
             g.setFont(new Font("Arial", Font.BOLD, 40));
             g.drawString("APEX RACER", 260, 220);
             g.setFont(new Font("Arial", Font.PLAIN, 19));
-            g.drawString("Win the most rounds to win the match.", 260, 265);
+            g.drawString("First to win 2 of 3 rounds wins the match.", 225, 265);
             g.drawString("Player 1: arrow keys and M to boost", 245, 304);
             g.drawString("Player 2: WASD and Space to boost", 245, 332);
             g.drawString("Collect B pads to refill boost.", 245, 368);
             g.drawString("Enter to start     9 to skip a round", 250, 425);
+        } else if (state == gameOver){
+            //end screen with the match winner
+            g.setFont(new Font("Arial", Font.BOLD, 30));
+            if (p1Wins > p2Wins){
+                g.drawString("PLAYER 1 WINS THE MATCH", 161, 222);
+            } else if (p2Wins > p1Wins){
+                g.drawString("PLAYER 2 WINS THE MATCH", 161, 222);
+            } else{
+                g.drawString("THE MATCH IS TIED", 245, 222);
+            }
+
+            g.setFont(new Font("Arial", Font.PLAIN, 20));
+            g.drawString("Round wins: P1 " + p1Wins + "   P2 " + p2Wins, 265, 274);
+            g.drawString("Last round P1: " + (int) p1Distance + " m, " + p1Hits + " hits", 240, 311);
+            g.drawString("Last round P2: " + (int) p2Distance + " m, " + p2Hits + " hits", 240, 343);
+            g.drawString("Press Enter for a new match", 272, 410);
         } else{
+            //results after each round
             g.setFont(new Font("Arial", Font.BOLD, 30));
             if (winner == 0){
                 g.drawString("ROUND " + round + " TIED", 253, 222);
-            } else if (round == 3 && p1Wins > p2Wins){
-                g.drawString("PLAYER 1 WINS THE MATCH", 161, 222);
-            } else if (round == 3){
-                g.drawString("PLAYER 2 WINS THE MATCH", 161, 222);
             } else{
                 g.drawString("PLAYER " + winner + " WINS ROUND " + round, 186, 222);
             }
 
             g.setFont(new Font("Arial", Font.PLAIN, 20));
             g.drawString("Time: " + frames / 60 + " seconds", 300, 274);
-            g.drawString("P1: " + (int) p1Distance + " m, " + traffic.getHits(1) + " hits", 270, 311);
-            g.drawString("P2: " + (int) p2Distance + " m, " + traffic.getHits(2) + " hits", 270, 343);
+            g.drawString("P1: " + (int) p1Distance + " m, " + p1Hits + " hits", 270, 311);
+            g.drawString("P2: " + (int) p2Distance + " m, " + p2Hits + " hits", 270, 343);
 
             //tells the player what Enter does next
             if (winner == 0){
                 g.drawString("Press Enter to replay this round", 255, 410);
             } else if (round == 3){
-                g.drawString("Press Enter for a new match", 272, 410);
+                g.drawString("Press Enter to see who won", 272, 410);
             } else{
                 g.drawString("Press Enter for round " + (round + 1), 281, 410);
             }
@@ -228,12 +265,10 @@ public class ApexRacer{
     //draws everything in order
     public void drawGame(Graphics g, Screen screen){
         //scenery is 960 pixels tall, draw it twice so there is no gap while it scrolls
-        BufferedImage side = sideImages[round - 1];
-        BufferedImage road = roadImages[round - 1];
-        g.drawImage(side, 0, sceneryY - 960, screen);
-        g.drawImage(side, 0, sceneryY, screen);
-        g.drawImage(road, 200, sceneryY - 960, screen);
-        g.drawImage(road, 200, sceneryY, screen);
+        g.drawImage(sideImages[round - 1], 0, sceneryY - 960, screen);
+        g.drawImage(sideImages[round - 1], 0, sceneryY, screen);
+        g.drawImage(roadImages[round - 1], 200, sceneryY - 960, screen);
+        g.drawImage(roadImages[round - 1], 200, sceneryY, screen);
 
         //road edges and lane lines
         g.setColor(white);
@@ -268,41 +303,17 @@ public class ApexRacer{
         p1Car.draw(g, screen);
         p2Car.draw(g, screen);
 
-        //round name at the top, player 1 stats on the left, player 2 on the right
+        //round name at the top
         g.setColor(black);
         g.fillRect(286, 10, 228, 32);
         g.setColor(white);
         g.setFont(new Font("Arial", Font.BOLD, 16));
-        g.drawString("Round " + round + "/3   " + roundNames[round - 1], 296, 31);
-        drawPlayerBox(g, 10, 1, p1Speed, p1Distance, p1BoostTime, p1Cooldown, p1Boosts, p1Wins);
-        drawPlayerBox(g, 610, 2, p2Speed, p2Distance, p2BoostTime, p2Cooldown, p2Boosts, p2Wins);
+        g.drawString("Round " + round + "/3   " + roundName, 296, 31);
+
+        drawStats(g);
 
         if (state != racing){
             drawPanel(g);
-        }
-    }
-
-    //checks if a car can move to a spot without hitting the other player or traffic
-    private boolean canMove(Car car, Car other, int x, int y){
-        if (other.touches(x, y, car.getWidth(), car.getHeight())){
-            return false;
-        }
-        return traffic.canMove(car, x, y);
-    }
-
-    //slides a car up or down toward targetY, up to 4 pixels
-    private void slide(Car car, Car other, int targetY){
-        for (int i = 0; i < 4; i++){
-            int x = car.getX();
-            int y = car.getY();
-            //moving down, but not into traffic that is right in front
-            if (y < targetY && !traffic.isBlocked(car) && canMove(car, other, x, y + 1)){
-                car.setPosition(x, y + 1);
-            }
-            //moving up
-            if (y > targetY && canMove(car, other, x, y - 1)){
-                car.setPosition(x, y - 1);
-            }
         }
     }
 
@@ -316,7 +327,7 @@ public class ApexRacer{
             speed = speed - 0.6;
         }
 
-        //max speed is 25, or 30 while boosting
+        //max speed is 500, or 600 while boosting
         if (boostTime > 0 && speed > 600){
             speed = 600;
         }
@@ -329,7 +340,7 @@ public class ApexRacer{
         return speed;
     }
 
-    //boosts, speed, steering, and showing who is ahead
+    //boosts, speed, and steering
     private void movePlayers(){
         //boost counts down, then the cooldown counts down
         if (p1BoostTime > 0){
@@ -352,38 +363,39 @@ public class ApexRacer{
         p1Speed = changeSpeed(p1Speed, p1Forward, p1Brake, p1BoostTime);
         p2Speed = changeSpeed(p2Speed, p2Forward, p2Brake, p2BoostTime);
 
-        //steer 4 pixels left or right if there is room
-        if (p1Left && canMove(p1Car, p2Car, p1Car.getX() - 4, p1Car.getY())){
+        //steer 4 pixels, but move back if it runs into the other player or traffic
+        if (p1Left){
             p1Car.moveLeft();
+            if (p1Car.touches(p2Car.getX(), p2Car.getY(), p2Car.getWidth(), p2Car.getHeight()) || traffic.touchesPlayer(p1Car)){
+                p1Car.moveRight();
+            }
         }
-        if (p1Right && canMove(p1Car, p2Car, p1Car.getX() + 4, p1Car.getY())){
+        if (p1Right){
             p1Car.moveRight();
+            if (p1Car.touches(p2Car.getX(), p2Car.getY(), p2Car.getWidth(), p2Car.getHeight()) || traffic.touchesPlayer(p1Car)){
+                p1Car.moveLeft();
+            }
         }
-        if (p2Left && canMove(p2Car, p1Car, p2Car.getX() - 4, p2Car.getY())){
+        if (p2Left){
             p2Car.moveLeft();
+            if (p2Car.touches(p1Car.getX(), p1Car.getY(), p1Car.getWidth(), p1Car.getHeight()) || traffic.touchesPlayer(p2Car)){
+                p2Car.moveRight();
+            }
         }
-        if (p2Right && canMove(p2Car, p1Car, p2Car.getX() + 4, p2Car.getY())){
+        if (p2Right){
             p2Car.moveRight();
+            if (p2Car.touches(p1Car.getX(), p1Car.getY(), p1Car.getWidth(), p1Car.getHeight()) || traffic.touchesPlayer(p2Car)){
+                p2Car.moveLeft();
+            }
         }
-
-        //the player ahead moves up the screen, up to 70 pixels
-        int lead = (int) (p1Distance - p2Distance) / 3;
-        if (lead > 70){
-            lead = 70;
-        }
-        if (lead < -70){
-            lead = -70;
-        }
-        slide(p1Car, p2Car, 400 - lead);
-        slide(p2Car, p1Car, 400 + lead);
     }
 
-    //scrolls the road and moves the traffic
+    //scrolls the road, moves the traffic, and checks for hits
     private void moveTraffic(){
-        double roadSpeed = (p1Speed + p2Speed) / 40;
+        //the road scrolls faster when the players go faster (top speed scrolls about 12 pixels)
+        int step = (int) ((p1Speed + p2Speed) / 80);
 
         //lane lines repeat every 60 pixels and scenery every 960 pixels
-        int step = (int) (roadSpeed / 40);
         roadY = roadY + step;
         if (roadY >= 60){
             roadY = roadY - 60;
@@ -393,32 +405,28 @@ public class ApexRacer{
             sceneryY = sceneryY - 960;
         }
 
-        traffic.moveCars(roadSpeed, p1Car, p2Car);
+        //traffic comes down a little faster than the road
+        int down = step + 1;
 
-        //a new hit cuts speed in half
-        if (traffic.getHits(1) > p1LastHits){
+        //a car about to run into the front of a player is a hit and cuts speed in half
+        if (traffic.hitPlayer(p1Car, down)){
+            p1Hits++;
             p1Speed = p1Speed / 2;
-            p1LastHits = traffic.getHits(1);
         }
-        if (traffic.getHits(2) > p2LastHits){
+        if (traffic.hitPlayer(p2Car, down)){
+            p2Hits++;
             p2Speed = p2Speed / 2;
-            p2LastHits = traffic.getHits(2);
         }
 
-        //slow down when stuck behind traffic
+        //moves the traffic, cars stop behind players and other cars
+        traffic.moveCars(down, p1Car, p2Car);
+
+        //slow down while stuck behind traffic
         if (traffic.isBlocked(p1Car) && p1Speed > stuckSpeed){
             p1Speed = stuckSpeed;
         }
         if (traffic.isBlocked(p2Car) && p2Speed > stuckSpeed){
             p2Speed = stuckSpeed;
-        }
-
-        //can't go faster than the player right in front
-        if (p2Car.isBlocking(p1Car) && p1Speed > p2Speed){
-            p1Speed = p2Speed;
-        }
-        if (p1Car.isBlocking(p2Car) && p2Speed > p1Speed){
-            p2Speed = p1Speed;
         }
     }
 
@@ -456,7 +464,13 @@ public class ApexRacer{
                 winner = 2;
                 p2Wins++;
             }
-            state = results;
+
+            //the first player to win 2 rounds wins the match
+            if (p1Wins == 2 || p2Wins == 2){
+                state = gameOver;
+            } else{
+                state = results;
+            }
         }
     }
 
@@ -489,17 +503,17 @@ public class ApexRacer{
         }
     }
 
-    //goes to the next round, or back to round 1 after round 3
+    //testing key 9: start screen -> round 1 -> round 2 -> round 3 -> end screen
     public void skipRound(){
-        if (round == 3){
-            round = 1;
-            p1Wins = 0;
-            p2Wins = 0;
-        } else{
+        if (state == start){
+            state = racing;
+        } else if (state != gameOver && round == 3){
+            state = gameOver;
+        } else if (state != gameOver){
             round++;
+            resetRound();
+            state = racing;
         }
-        resetRound();
-        state = racing;
     }
 
     //called when Enter is pressed
@@ -511,40 +525,80 @@ public class ApexRacer{
             resetRound();
             state = racing;
         } else if (state == results){
+            //next round, or the end screen after round 3
             skipRound();
+        } else if (state == gameOver){
+            //starts a new match from round 1
+            round = 1;
+            p1Wins = 0;
+            p2Wins = 0;
+            resetRound();
+            state = racing;
         }
     }
 
     //key methods, keys only work while racing
     public void setForward(int player, boolean held){
         if (player == 0){
-            p1Forward = held && state == racing;
+            if (held && state == racing){
+                p1Forward = true;
+            } else{
+                p1Forward = false;
+            }
         } else{
-            p2Forward = held && state == racing;
+            if (held && state == racing){
+                p2Forward = true;
+            } else{
+                p2Forward = false;
+            }
         }
     }
 
     public void setBrake(int player, boolean held){
         if (player == 0){
-            p1Brake = held && state == racing;
+            if (held && state == racing){
+                p1Brake = true;
+            } else{
+                p1Brake = false;
+            }
         } else{
-            p2Brake = held && state == racing;
+            if (held && state == racing){
+                p2Brake = true;
+            } else{
+                p2Brake = false;
+            }
         }
     }
 
     public void setLeft(int player, boolean held){
         if (player == 0){
-            p1Left = held && state == racing;
+            if (held && state == racing){
+                p1Left = true;
+            } else{
+                p1Left = false;
+            }
         } else{
-            p2Left = held && state == racing;
+            if (held && state == racing){
+                p2Left = true;
+            } else{
+                p2Left = false;
+            }
         }
     }
 
     public void setRight(int player, boolean held){
         if (player == 0){
-            p1Right = held && state == racing;
+            if (held && state == racing){
+                p1Right = true;
+            } else{
+                p1Right = false;
+            }
         } else{
-            p2Right = held && state == racing;
+            if (held && state == racing){
+                p2Right = true;
+            } else{
+                p2Right = false;
+            }
         }
     }
 }

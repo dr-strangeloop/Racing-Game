@@ -131,7 +131,7 @@ public class Car {
     //moves the car down depending on speed
     public void move(double roadSpeed, Car p1Car, Car p2Car, Car[] cars) {
         //faster traffic cars move down slower
-        int down = (int) (roadSpeed * 0.5) + 3 - speed / 4;
+        int down = (int) (roadSpeed / 40) + 3 - speed / 4;
         if (down < 1) {
             down = 1;
         }

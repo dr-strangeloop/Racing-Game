@@ -24,8 +24,9 @@ public class ApexRacer{
     //who won the round: 1 is player 1, 2 is player 2, 0 is a tie
     private int winner;
 
+
     //max speed when behind traffic
-    private double stuckSpeed = 3.5;
+    private double stuckSpeed = 70;
 
     //player car pictures
     private BufferedImage p1Image;
@@ -107,7 +108,7 @@ public class ApexRacer{
         p1Brake = false;
         p1Left = false;
         p1Right = false;
-        p1Speed = 7;
+        p1Speed = 140;
         p1Distance = 0;
         p1Boosts = 1;
         p1BoostTime = 0;
@@ -118,7 +119,7 @@ public class ApexRacer{
         p2Brake = false;
         p2Left = false;
         p2Right = false;
-        p2Speed = 7;
+        p2Speed = 140;
         p2Distance = 0;
         p2Boosts = 1;
         p2BoostTime = 0;
@@ -166,7 +167,7 @@ public class ApexRacer{
         g.setColor(white);
         g.setFont(new Font("Arial", Font.BOLD, 14));
         g.drawString("PLAYER " + player, x + 10, 30);
-        g.drawString("Speed: " + (int) (speed * 20), x + 10, 50);
+        g.drawString("Speed: " + (int) speed, x + 10, 50);
         g.drawString("Distance: " + (int) distance + "/" + raceLength, x + 10, 70);
         g.drawString("Hits: " + traffic.getHits(player), x + 10, 90);
 
@@ -308,19 +309,19 @@ public class ApexRacer{
     //returns the new speed after speeding up, braking, or slowing down
     private double changeSpeed(double speed, boolean forward, boolean brake, int boostTime){
         if (forward){
-            speed = speed + 0.15;
+            speed = speed + 3;
         } else if (brake){
-            speed = speed - 0.3;
+            speed = speed - 6;
         } else{
-            speed = speed - 0.03;
+            speed = speed - 0.6;
         }
 
         //max speed is 25, or 30 while boosting
-        if (boostTime > 0 && speed > 30){
-            speed = 30;
+        if (boostTime > 0 && speed > 600){
+            speed = 600;
         }
-        if (boostTime == 0 && speed > 25){
-            speed = 25;
+        if (boostTime == 0 && speed > 500){
+            speed = 500;
         }
         if (speed < 0){
             speed = 0;
@@ -379,10 +380,10 @@ public class ApexRacer{
 
     //scrolls the road and moves the traffic
     private void moveTraffic(){
-        double roadSpeed = (p1Speed + p2Speed) / 2;
+        double roadSpeed = (p1Speed + p2Speed) / 40;
 
         //lane lines repeat every 60 pixels and scenery every 960 pixels
-        int step = (int) (roadSpeed / 2);
+        int step = (int) (roadSpeed / 40);
         roadY = roadY + step;
         if (roadY >= 60){
             roadY = roadY - 60;
@@ -443,8 +444,8 @@ public class ApexRacer{
 
     //adds distance and checks who reached the finish
     private void checkFinish(){
-        p1Distance = p1Distance + p1Speed / 10;
-        p2Distance = p2Distance + p2Speed / 10;
+        p1Distance = p1Distance + p1Speed / 200;
+        p2Distance = p2Distance + p2Speed / 200;
 
         //whoever went farther wins
         if (p1Distance >= raceLength || p2Distance >= raceLength){
@@ -479,12 +480,12 @@ public class ApexRacer{
         if (state == racing && player == 0 && p1Boosts > 0 && p1BoostTime == 0 && p1Cooldown == 0){
             p1Boosts--;
             p1BoostTime = 120;
-            p1Speed = p1Speed + 5;
+            p1Speed = p1Speed + 100;
         }
         if (state == racing && player == 1 && p2Boosts > 0 && p2BoostTime == 0 && p2Cooldown == 0){
             p2Boosts--;
             p2BoostTime = 120;
-            p2Speed = p2Speed + 5;
+            p2Speed = p2Speed + 100;
         }
     }
 

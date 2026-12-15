@@ -13,7 +13,6 @@ public class Runner {
         window.add(screen);
         window.pack();
         window.setVisible(true);
-        screen.requestFocusInWindow();
 
         //starts the game loop
         screen.animate();

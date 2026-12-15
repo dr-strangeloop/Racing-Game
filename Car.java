@@ -1,8 +1,5 @@
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 public class Car {
     //position and size of the car
@@ -42,17 +39,6 @@ public class Car {
     public void setPosition(int newX, int newY) {
         x = newX;
         y = newY;
-    }
-
-    //loads a picture from the Images folder
-    public static BufferedImage loadImage(String name) {
-        try {
-            return ImageIO.read(new File("Images/" + name));
-        } catch (IOException e) {
-            //if the picture is missing, use a blank one
-            System.out.println("Could not load image: " + name);
-            return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-        }
     }
 
     //picks a random traffic picture
@@ -154,17 +140,16 @@ public class Car {
         //goes back to the top after leaving the screen
         if (nextY > 650) {
             reset(cars);
-            return;
+        } else {
+            //stop behind players and other traffic
+            nextY = checkCar(p1Car, nextY);
+            nextY = checkCar(p2Car, nextY);
+            for (int i = 0; i < cars.length; i++) {
+                nextY = checkCar(cars[i], nextY);
+            }
+            y = nextY;
         }
-
-        //stop behind players and other traffic
-        nextY = checkCar(p1Car, nextY);
-        nextY = checkCar(p2Car, nextY);
-        for (int i = 0; i < cars.length; i++) {
-            nextY = checkCar(cars[i], nextY);
-        }
-
-        y = nextY;
     }
+
 
 }

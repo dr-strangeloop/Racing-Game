@@ -1,6 +1,10 @@
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
+// The following imports allow use of imported images
+import java.io.File;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 
 public class ApexRacer{
@@ -24,22 +28,15 @@ public class ApexRacer{
     private double stuckSpeed = 3.5;
 
     //player car pictures
-    private BufferedImage p1Image = Car.loadImage("lamborghini-temerario-yellow.png");
-    private BufferedImage p2Image = Car.loadImage("car.png");
+    private BufferedImage p1Image;
+    private BufferedImage p2Image;
 
     //road and roadside pictures for each round
-    private BufferedImage[] roadImages = {
-        Car.loadImage("countryside-road.png"), Car.loadImage("desert-road.png"), Car.loadImage("night-city-road.png")
-    };
+    private BufferedImage[] roadImages;
+    private BufferedImage[] sideImages;
 
-    private BufferedImage[] sideImages = {
-        Car.loadImage("countryside-roadside.png"), Car.loadImage("desert-roadside.png"), Car.loadImage("night-city-roadside.png")
-    };
-
-    private BufferedImage[] trafficImages = {
-        //the first two pictures are the bigger trucks
-        Car.loadImage("pickup-truck-graphite.png"), Car.loadImage("box-truck-white.png"), Car.loadImage("sedan-black.png"), Car.loadImage("wagon-white.png"), Car.loadImage("hatchback-white.png"), Car.loadImage("minivan-black.png"), Car.loadImage("suv-black.png")
-    };
+    //traffic car pictures, the first two are the bigger trucks
+    private BufferedImage[] trafficImages;
 
     //the two player cars and the traffic
     private Car p1Car;
@@ -131,6 +128,34 @@ public class ApexRacer{
 
     //constructor
     public ApexRacer(){
+        roadImages = new BufferedImage[3];
+        sideImages = new BufferedImage[3];
+        trafficImages = new BufferedImage[7];
+
+        //instantiate the image objects
+        try {
+            p1Image = ImageIO.read(new File("Images/lamborghini-temerario-yellow.png"));
+            p2Image = ImageIO.read(new File("Images/car.png"));
+
+            roadImages[0] = ImageIO.read(new File("Images/countryside-road.png"));
+            roadImages[1] = ImageIO.read(new File("Images/desert-road.png"));
+            roadImages[2] = ImageIO.read(new File("Images/night-city-road.png"));
+
+            sideImages[0] = ImageIO.read(new File("Images/countryside-roadside.png"));
+            sideImages[1] = ImageIO.read(new File("Images/desert-roadside.png"));
+            sideImages[2] = ImageIO.read(new File("Images/night-city-roadside.png"));
+
+            trafficImages[0] = ImageIO.read(new File("Images/pickup-truck-graphite.png"));
+            trafficImages[1] = ImageIO.read(new File("Images/box-truck-white.png"));
+            trafficImages[2] = ImageIO.read(new File("Images/sedan-black.png"));
+            trafficImages[3] = ImageIO.read(new File("Images/wagon-white.png"));
+            trafficImages[4] = ImageIO.read(new File("Images/hatchback-white.png"));
+            trafficImages[5] = ImageIO.read(new File("Images/minivan-black.png"));
+            trafficImages[6] = ImageIO.read(new File("Images/suv-black.png"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
         resetRound();
     }
 

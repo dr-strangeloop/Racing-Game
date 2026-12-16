@@ -259,7 +259,7 @@ public class ApexRacer{
             //tells the player what Enter does next
             if (winner == 0){
                 g.drawString("Press Enter to replay this round", 255, 410);
-            } else if (round == 3){
+            }else if (round == 3){
                 g.drawString("Press Enter to see who won", 272, 410);
             } else{
                 g.drawString("Press Enter for round " + (round + 1), 281, 410);
@@ -324,10 +324,11 @@ public class ApexRacer{
 
     //returns the new speed after speeding up, braking, or slowing down
     //it takes the speed as a parameter so the same method works for both players
+    //resuable helper method
     private double changeSpeed(double speed, boolean forward, boolean brake, int boostTime){
         if (forward){
             speed = speed + 3;
-        } else if (brake){
+        }else if (brake){
             speed = speed - 6;
         } else{
             speed = speed - 0.6;
@@ -335,12 +336,17 @@ public class ApexRacer{
 
         //max speed is 500, or 600 while boosting so the boost is actually useful
         if (boostTime > 0 && speed > 600){
+            //when boostime hasn't reached 0 yet speed will be 600
             speed = 600;
         }
+        //when boost time runs out
         if (boostTime == 0 && speed > 500){
+            //sets speed back to 500
             speed = 500;
         }
+        //prevents speed from dipping below 0
         if (speed < 0){
+            //speed minium sets back to 0
             speed = 0;
         }
         return speed;

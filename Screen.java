@@ -30,6 +30,7 @@ public class Screen extends JPanel implements KeyListener{
         game.drawGame(g, this);
     }
 
+    //setkeys for controls for the user
     private void setKey(KeyEvent e, boolean held){
         if (e.getKeyCode() == 38){ // Up arrow
             game.setForward(0, held);

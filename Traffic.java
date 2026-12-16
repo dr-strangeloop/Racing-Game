@@ -1,3 +1,4 @@
+//all required imports
 import java.awt.Graphics;
 
 //holds the array of traffic cars and does everything that needs all of them at once

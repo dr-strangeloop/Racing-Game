@@ -53,13 +53,14 @@ public class Car{
         g.drawImage(image, x, y, screen);
     }
 
-    //only moves if the car stays inside the road (the road goes from x 210 to 590)
+    //only moves left if the car stays inside the road (the road goes from x 210 to 590)
     public void moveLeft(){
         if (x - 4 >= 210){
             x = x - 4;
         }
     }
-
+    
+    //moves right if the car staus inside the boundaries of the road
     public void moveRight(){
         if (x + width + 4 <= 590){
             x = x + 4;

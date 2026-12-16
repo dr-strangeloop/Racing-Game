@@ -532,14 +532,14 @@ public class ApexRacer{
     public void startGame(){
         if (state == start){
             state = racing;
-        } else if (state == results && winner == 0){
+        }else if (state == results && winner == 0){
             //a tie replays the same round
             resetRound();
             state = racing;
-        } else if (state == results){
+        }else if (state == results){
             //next round, or the end screen after round 3
             skipRound();
-        } else if (state == gameOver){
+        }else if (state == gameOver){
             //starts a new match from round 1
             round = 1;
             p1Wins = 0;
@@ -551,45 +551,49 @@ public class ApexRacer{
 
     //key methods, keys only work while racing so holding a key on the start screen does nothing
     public void setForward(int player, boolean held){
+        //0 reprents first player and else second player
+        ///gives player 1 and 2 so they can move forward when the game state is racing
         if (player == 0){
             if (held && state == racing){
                 p1Forward = true;
-            } else{
+            }else{
                 p1Forward = false;
             }
-        } else{
+        }else{
             if (held && state == racing){
                 p2Forward = true;
-            } else{
+            }else{
                 p2Forward = false;
             }
         }
     }
 
     public void setBrake(int player, boolean held){
+        //player 1 and 2 and can brake when the state of the game is racing
         if (player == 0){
             if (held && state == racing){
                 p1Brake = true;
-            } else{
+            }else{
                 p1Brake = false;
             }
-        } else{
+        }else{
             if (held && state == racing){
                 p2Brake = true;
-            } else{
+            }else{
                 p2Brake = false;
             }
         }
     }
 
     public void setLeft(int player, boolean held){
+        //player 1 and 2 can move left when the state of game is racing 
         if (player == 0){
             if (held && state == racing){
                 p1Left = true;
             } else{
                 p1Left = false;
             }
-        } else{
+        }else{
             if (held && state == racing){
                 p2Left = true;
             } else{

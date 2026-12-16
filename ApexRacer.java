@@ -7,15 +7,16 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 
+//all the game logic: rounds, players, speed, boosts, hits, and drawing
 public class ApexRacer{
-    //game states
+    //game states, using numbers with names makes the code easier to read than plain 0, 1, 2, 3
     private int start;
     private int racing;
     private int results;
     private int gameOver;
     private int state;
 
-    //round info
+    //round info, frames counts how many times update ran so the time can be shown
     private int round;
     private String roundName;
     private int raceLength;
@@ -24,10 +25,10 @@ public class ApexRacer{
     //who won the round: 1 is player 1, 2 is player 2, 0 is a tie
     private int winner;
 
-    //max speed when stuck behind traffic
+    //max speed when stuck behind traffic, so getting stuck actually slows you down
     private double stuckSpeed;
 
-    //road and roadside pictures for each round
+    //road and roadside pictures for each round, round 1 uses index 0
     private BufferedImage[] roadImages;
     private BufferedImage[] sideImages;
 
@@ -36,7 +37,8 @@ public class ApexRacer{
     private Car p2Car;
     private Traffic traffic;
 
-    //player 1 info
+    //player 1 info, separate variables for each player instead of arrays so it is easy to tell them apart
+    //the booleans are true while a key is held, so the car keeps moving until the key is let go
     private boolean p1Forward;
     private boolean p1Brake;
     private boolean p1Left;
@@ -62,7 +64,7 @@ public class ApexRacer{
     private int p2Hits;
     private int p2Wins;
 
-    //how far the lane lines and scenery have scrolled
+    //how far the lane lines and scenery have scrolled, this makes it look like the cars are driving forward
     private int roadY;
     private int sceneryY;
 
@@ -77,15 +79,16 @@ public class ApexRacer{
     private Color black;
     private Color gray;
 
-    //sends the boost pad to the top in a random lane
+    //sends the boost pad above the screen in a random lane so players can't just wait in one lane
+    //216 + lane * 80 centers the 48 wide pad in the lane
     private void resetBoostPad(){
         boostPadY = -200;
         boostPadX = 216 + (int) (Math.random() * 5) * 80;
     }
 
-    //put both players back on the starting line
+    //sets everything back to the start of a round, used for a new round, a replay, and a new match
     private void resetRound(){
-        //each round has its own name and length
+        //later rounds are longer so they are harder
         if (round == 1){
             roundName = "Countryside";
             raceLength = 900;
@@ -103,6 +106,7 @@ public class ApexRacer{
         sceneryY = 0;
         resetBoostPad();
 
+        //new objects every round so nothing from the last round is left over
         p1Car = new Car(376, 400, "lamborghini-temerario-yellow.png");
         p2Car = new Car(456, 400, "car.png");
         traffic = new Traffic(round);
@@ -151,8 +155,8 @@ public class ApexRacer{
         roadImages = new BufferedImage[3];
         sideImages = new BufferedImage[3];
 
-        //instantiate the image objects
-        try {
+        //instantiate the image objects, the try/catch is needed because a file might be missing
+        try{
             roadImages[0] = ImageIO.read(new File("Images/countryside-road.png"));
             roadImages[1] = ImageIO.read(new File("Images/desert-road.png"));
             roadImages[2] = ImageIO.read(new File("Images/night-city-road.png"));
@@ -160,14 +164,14 @@ public class ApexRacer{
             sideImages[0] = ImageIO.read(new File("Images/countryside-roadside.png"));
             sideImages[1] = ImageIO.read(new File("Images/desert-roadside.png"));
             sideImages[2] = ImageIO.read(new File("Images/night-city-roadside.png"));
-        } catch (IOException e) {
+        } catch (IOException e){
             e.printStackTrace();
         }
 
         resetRound();
     }
 
-    //draws the stats boxes for both players
+    //draws the stats boxes for both players so they can see how they are doing during the race
     private void drawStats(Graphics g){
         g.setFont(new Font("Arial", Font.BOLD, 14));
 
@@ -182,7 +186,7 @@ public class ApexRacer{
         if (p1BoostTime > 0){
             g.drawString("BOOSTING", 20, 110);
         } else if (p1Cooldown > 0){
-            g.drawString("Cooling: " + p1Cooldown, 20, 110);
+            g.drawString("Cooldown: " + (p1Cooldown / 60 + 1) + " sec", 20, 110);
         } else{
             g.drawString("Boosts: " + p1Boosts, 20, 110);
         }
@@ -199,7 +203,7 @@ public class ApexRacer{
         if (p2BoostTime > 0){
             g.drawString("BOOSTING", 620, 110);
         } else if (p2Cooldown > 0){
-            g.drawString("Cooling: " + p2Cooldown, 620, 110);
+            g.drawString("Cooldown: " + (p2Cooldown / 60 + 1) + " sec", 620, 110);
         } else{
             g.drawString("Boosts: " + p2Boosts, 620, 110);
         }
@@ -207,6 +211,7 @@ public class ApexRacer{
     }
 
     //draws the gray box with the start screen, the round results, or the end screen
+    //one method for all three because they share the same box, only the text is different
     private void drawPanel(Graphics g){
         g.setColor(gray);
         g.fillRect(130, 160, 540, 300);
@@ -238,7 +243,7 @@ public class ApexRacer{
             g.drawString("Last round P2: " + (int) p2Distance + " m, " + p2Hits + " hits", 240, 343);
             g.drawString("Press Enter for a new match", 272, 410);
         } else{
-            //results after each round
+            //results after each round, Time is frames / 60 because the game runs about 60 frames a second
             g.setFont(new Font("Arial", Font.BOLD, 30));
             if (winner == 0){
                 g.drawString("ROUND " + round + " TIED", 253, 222);
@@ -262,15 +267,15 @@ public class ApexRacer{
         }
     }
 
-    //draws everything in order
+    //draws everything in order, things drawn later go on top, so the road is first and the stats are last
     public void drawGame(Graphics g, Screen screen){
-        //scenery is 960 pixels tall, draw it twice so there is no gap while it scrolls
+        //scenery is 960 pixels tall, draw it twice (one above the other) so there is no gap while it scrolls
         g.drawImage(sideImages[round - 1], 0, sceneryY - 960, screen);
         g.drawImage(sideImages[round - 1], 0, sceneryY, screen);
         g.drawImage(roadImages[round - 1], 200, sceneryY - 960, screen);
         g.drawImage(roadImages[round - 1], 200, sceneryY, screen);
 
-        //road edges and lane lines
+        //road edges and lane lines, the lines start at roadY - 60 so a new line slides in from the top
         g.setColor(white);
         g.fillRect(200, 0, 5, 600);
         g.fillRect(595, 0, 5, 600);
@@ -318,6 +323,7 @@ public class ApexRacer{
     }
 
     //returns the new speed after speeding up, braking, or slowing down
+    //it takes the speed as a parameter so the same method works for both players
     private double changeSpeed(double speed, boolean forward, boolean brake, int boostTime){
         if (forward){
             speed = speed + 3;
@@ -327,7 +333,7 @@ public class ApexRacer{
             speed = speed - 0.6;
         }
 
-        //max speed is 500, or 600 while boosting
+        //max speed is 500, or 600 while boosting so the boost is actually useful
         if (boostTime > 0 && speed > 600){
             speed = 600;
         }
@@ -340,9 +346,9 @@ public class ApexRacer{
         return speed;
     }
 
-    //boosts, speed, and steering
+    //boosts, speed, and steering for both players
     private void movePlayers(){
-        //boost counts down, then the cooldown counts down
+        //boost counts down, then the cooldown counts down so a player can't use boosts back to back
         if (p1BoostTime > 0){
             p1BoostTime--;
             if (p1BoostTime == 0){
@@ -364,6 +370,7 @@ public class ApexRacer{
         p2Speed = changeSpeed(p2Speed, p2Forward, p2Brake, p2BoostTime);
 
         //steer 4 pixels, but move back if it runs into the other player or traffic
+        //moving then checking is simpler than figuring out the spot before moving
         if (p1Left){
             p1Car.moveLeft();
             if (p1Car.touches(p2Car.getX(), p2Car.getY(), p2Car.getWidth(), p2Car.getHeight()) || traffic.touchesPlayer(p1Car)){
@@ -393,9 +400,11 @@ public class ApexRacer{
     //scrolls the road, moves the traffic, and checks for hits
     private void moveTraffic(){
         //the road scrolls faster when the players go faster (top speed scrolls about 12 pixels)
+        //(int) because you can only move by whole pixels
         int step = (int) ((p1Speed + p2Speed) / 80);
 
         //lane lines repeat every 60 pixels and scenery every 960 pixels
+        //subtracting keeps the numbers small, and the picture looks the same so the loop can't be seen
         roadY = roadY + step;
         if (roadY >= 60){
             roadY = roadY - 60;
@@ -405,10 +414,11 @@ public class ApexRacer{
             sceneryY = sceneryY - 960;
         }
 
-        //traffic comes down a little faster than the road
+        //traffic comes down a little faster than the road, so even a stopped player still sees traffic coming
         int down = step + 1;
 
         //a car about to run into the front of a player is a hit and cuts speed in half
+        //this is checked before the traffic moves, because after moving the car is stopped right on the bumper
         if (traffic.hitPlayer(p1Car, down)){
             p1Hits++;
             p1Speed = p1Speed / 2;
@@ -421,7 +431,7 @@ public class ApexRacer{
         //moves the traffic, cars stop behind players and other cars
         traffic.moveCars(down, p1Car, p2Car);
 
-        //slow down while stuck behind traffic
+        //slow down while stuck behind traffic, so the player has to steer out of the lane to get past
         if (traffic.isBlocked(p1Car) && p1Speed > stuckSpeed){
             p1Speed = stuckSpeed;
         }
@@ -434,7 +444,7 @@ public class ApexRacer{
     private void moveBoostPad(){
         boostPadY = boostPadY + 3;
 
-        //can only hold 2 boosts
+        //can only hold 2 boosts so one player can't save up a lot of them
         if (p1Car.touches(boostPadX, boostPadY, 48, 36)){
             if (p1Boosts < 2){
                 p1Boosts++;
@@ -455,7 +465,8 @@ public class ApexRacer{
         p1Distance = p1Distance + p1Speed / 200;
         p2Distance = p2Distance + p2Speed / 200;
 
-        //whoever went farther wins
+        //the round ends when either player reaches the finish, and whoever went farther wins
+        //if the distances are exactly the same, winner stays 0 which means a tie
         if (p1Distance >= raceLength || p2Distance >= raceLength){
             if (p1Distance > p2Distance){
                 winner = 1;
@@ -465,7 +476,7 @@ public class ApexRacer{
                 p2Wins++;
             }
 
-            //the first player to win 2 rounds wins the match
+            //the first player to win 2 rounds wins the match, so round 3 is only played if it is 1 to 1
             if (p1Wins == 2 || p2Wins == 2){
                 state = gameOver;
             } else{
@@ -474,7 +485,7 @@ public class ApexRacer{
         }
     }
 
-    //runs every frame
+    //runs every frame (the screen calls it about 60 times a second), nothing moves unless the race is on
     public void update(){
         if (state == racing){
             frames++;
@@ -489,7 +500,7 @@ public class ApexRacer{
 
     //the screen sends 0 for player 1 and 1 for player 2
 
-    //uses a boost if the player has one and it is not cooling down
+    //uses a boost if the player has one and it is not cooling down, 120 frames is about 2 seconds
     public void useBoost(int player){
         if (state == racing && player == 0 && p1Boosts > 0 && p1BoostTime == 0 && p1Cooldown == 0){
             p1Boosts--;
@@ -504,6 +515,7 @@ public class ApexRacer{
     }
 
     //testing key 9: start screen -> round 1 -> round 2 -> round 3 -> end screen
+    //it does nothing on the end screen so it can't skip past it
     public void skipRound(){
         if (state == start){
             state = racing;
@@ -537,7 +549,7 @@ public class ApexRacer{
         }
     }
 
-    //key methods, keys only work while racing
+    //key methods, keys only work while racing so holding a key on the start screen does nothing
     public void setForward(int player, boolean held){
         if (player == 0){
             if (held && state == racing){

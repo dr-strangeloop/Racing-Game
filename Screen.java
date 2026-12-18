@@ -67,9 +67,9 @@ public class Screen extends JPanel implements KeyListener{
     public void keyReleased(KeyEvent e){
         if (e.getKeyCode() == 57){ // 9 or Numpad 9
             game.skipRound();
-        } else if (e.getKeyCode() == 10){ // Enter
+        }else if (e.getKeyCode() == 10){ // Enter
             game.startGame();
-        } else{
+        }else{
             setKey(e, false);
         }
     }
@@ -77,6 +77,7 @@ public class Screen extends JPanel implements KeyListener{
     @Override
     public void keyTyped(KeyEvent e){}
 
+    //updates and redraws screen
     public void animate(){
         while (true){
             try{
@@ -84,6 +85,7 @@ public class Screen extends JPanel implements KeyListener{
             } catch (InterruptedException e){
                 return;
             }
+            //game logic and redraw
             game.update();
             repaint();
         }

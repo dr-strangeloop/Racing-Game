@@ -83,19 +83,24 @@ public class ApexRacer{
     //216 + lane * 80 centers the 48 wide pad in the lane
     private void resetBoostPad(){
         boostPadY = -200;
-        boostPadX = 216 + (int) (Math.random() * 5) * 80;
+        boostPadX = 216 + (int)(Math.random() * 5) * 80;
     }
 
     //sets everything back to the start of a round, used for a new round, a replay, and a new match
     private void resetRound(){
         //later rounds are longer so they are harder
         if (round == 1){
+            //first round name is countryside due to scenery and racelength is 900
             roundName = "Countryside";
             raceLength = 900;
-        } else if (round == 2){
+        //second round
+        }else if (round == 2){
+            //Desert scenery and 1300 race length
             roundName = "Desert";
             raceLength = 1300;
-        } else{
+        //night city, third round
+        }else{
+            //1800 race length 
             roundName = "Night City";
             raceLength = 1800;
         }
@@ -146,12 +151,14 @@ public class ApexRacer{
         round = 1;
         stuckSpeed = 70;
 
+        //colors
         yellow = new Color(255, 255, 0);
         white = new Color(255, 255, 255);
         blueish = new Color(0, 255, 255);
         black = new Color(0, 0, 0);
         gray = new Color(64, 64, 64);
 
+        //initiazling rrays
         roadImages = new BufferedImage[3];
         sideImages = new BufferedImage[3];
 
@@ -164,7 +171,7 @@ public class ApexRacer{
             sideImages[0] = ImageIO.read(new File("Images/countryside-roadside.png"));
             sideImages[1] = ImageIO.read(new File("Images/desert-roadside.png"));
             sideImages[2] = ImageIO.read(new File("Images/night-city-roadside.png"));
-        } catch (IOException e){
+        }catch (IOException e){
             e.printStackTrace();
         }
 
@@ -176,6 +183,7 @@ public class ApexRacer{
         g.setFont(new Font("Arial", Font.BOLD, 14));
 
         //player 1 box on the left
+        //all the details for the player stats
         g.setColor(black);
         g.fillRect(10, 10, 180, 126);
         g.setColor(white);
@@ -193,6 +201,7 @@ public class ApexRacer{
         g.drawString("Round wins: " + p1Wins, 20, 129);
 
         //player 2 box on the right
+        //all the details for player 2 stats
         g.setColor(black);
         g.fillRect(610, 10, 180, 126);
         g.setColor(white);
@@ -256,7 +265,7 @@ public class ApexRacer{
             g.drawString("P1: " + (int) p1Distance + " m, " + p1Hits + " hits", 270, 311);
             g.drawString("P2: " + (int) p2Distance + " m, " + p2Hits + " hits", 270, 343);
 
-            //tells the player what Enter does next
+            //tells the player what Enter does next based on their stuation
             if (winner == 0){
                 g.drawString("Press Enter to replay this round", 255, 410);
             }else if (round == 3){
@@ -377,27 +386,39 @@ public class ApexRacer{
 
         //steer 4 pixels, but move back if it runs into the other player or traffic
         //moving then checking is simpler than figuring out the spot before moving
+        //we decided to not track side collisions as we are already tracking back and forth
+        //also makes it easier for user and it was kinda hard and our collisons don't really affect oir game anway
         if (p1Left){
             p1Car.moveLeft();
+            //if it touches p2 car or traffic
             if (p1Car.touches(p2Car.getX(), p2Car.getY(), p2Car.getWidth(), p2Car.getHeight()) || traffic.touchesPlayer(p1Car)){
+                //it moves right a little bit to prevent the car from going through another car
                 p1Car.moveRight();
             }
         }
+        //same thing with car moving right if it touches traffic or the other player
         if (p1Right){
             p1Car.moveRight();
             if (p1Car.touches(p2Car.getX(), p2Car.getY(), p2Car.getWidth(), p2Car.getHeight()) || traffic.touchesPlayer(p1Car)){
+                //we move it to the left
                 p1Car.moveLeft();
             }
         }
+        //same logic essentially for player 2
         if (p2Left){
+            //if moves left and touches a other car or traffic
             p2Car.moveLeft();
             if (p2Car.touches(p1Car.getX(), p1Car.getY(), p1Car.getWidth(), p1Car.getHeight()) || traffic.touchesPlayer(p2Car)){
+                //moves right to prevent going through the car
                 p2Car.moveRight();
             }
         }
+        //same logic again
         if (p2Right){
+            //if moves right and touches a other car or traffic
             p2Car.moveRight();
             if (p2Car.touches(p1Car.getX(), p1Car.getY(), p1Car.getWidth(), p1Car.getHeight()) || traffic.touchesPlayer(p2Car)){
+                //moves left to prevent going through the car
                 p2Car.moveLeft();
             }
         }
@@ -520,7 +541,7 @@ public class ApexRacer{
         }
     }
 
-    //testing key 9: start screen -> round 1 -> round 2 -> round 3 -> end screen
+    //testing key 9: start screen to round 1 to round 2 to round 3 to end screen
     //it does nothing on the end screen so it can't skip past it
     public void skipRound(){
         if (state == start){
@@ -574,6 +595,7 @@ public class ApexRacer{
         }
     }
 
+    //sets break
     public void setBrake(int player, boolean held){
         //player 1 and 2 and can brake when the state of the game is racing
         if (player == 0){
@@ -593,7 +615,9 @@ public class ApexRacer{
 
     public void setLeft(int player, boolean held){
         //player 1 and 2 can move left when the state of game is racing 
+        //for player 1
         if (player == 0){
+            //sets their moving left controls to true when they are racing
             if (held && state == racing){
                 p1Left = true;
             } else{
@@ -606,16 +630,19 @@ public class ApexRacer{
                 p2Left = false;
             }
         }
-    }
-
+    }  
+    
+    //set right method
     public void setRight(int player, boolean held){
+        //player 1 and player 2 can move right when they are racing
         if (player == 0){
+            //player 1 and player 2 can now move right and left while racing
             if (held && state == racing){
                 p1Right = true;
             } else{
                 p1Right = false;
             }
-        } else{
+        }else{
             if (held && state == racing){
                 p2Right = true;
             } else{

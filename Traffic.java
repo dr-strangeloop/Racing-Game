@@ -15,7 +15,7 @@ public class Traffic{
         if (round == 2){
             count = 7;
             gap = 155;
-        } else if (round == 3){
+        }else if (round == 3){
             count = 12;
             gap = 95;
         }

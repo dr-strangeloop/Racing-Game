@@ -30,9 +30,8 @@ public class Traffic{
         names[5] = "minivan-black.png";
         names[6] = "suv-black.png";
 
-        //(i * 2) % 5 puts cars next to each other in the array in different lanes (0, 2, 4, 1, 3...)
-        //so they never start on top of each other, and each car starts gap pixels higher than the last
-        //i % 7 cycles through the 7 pictures so there is a mix of cars and trucks
+        // spread cars across the lanes and start each one higher than the last
+        // cycle through the pictures for a mix of cars and trucks
         cars = new Car[count];
         for (int i = 0; i < cars.length; i++){
             cars[i] = new Car(0, 0, names[i % 7]);
